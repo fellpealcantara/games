@@ -493,113 +493,25 @@ export async function fetchVodInfo(
 }
 
 /**
- * Loads titles directly from the Neon Postgres cloud database (`play_streaming_catalog`).
+ * Fetches live upcoming cinema & TV premieres from TMDB via /api/stream?mode=upcoming.
+ */
+export async function fetchUpcomingPremieres(): Promise<StreamingTitle[]> {
+  try {
+    const res = await fetch('/api/stream?mode=upcoming', {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.items) ? (data.items as StreamingTitle[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Loads titles from local bundled + live catalog (direct browser-to-Neon SQL calls are blocked by CORS).
  */
 export async function fetchStreamingCatalogFromNeon(): Promise<StreamingTitle[]> {
-  try {
-    const neonUrl =
-      (import.meta.env.VITE_NEON_SQL_URL as string) ||
-      'https://ep-soft-band-bdimjp4k.c-8.us-east-2.aws.neon.tech/sql';
-    const connStr =
-      (import.meta.env.VITE_NEON_DATABASE_URL as string) ||
-      'postgresql://neondb_owner:npg_W1lmtVg4qKnL@ep-soft-band-bdimjp4k.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require';
-
-    const res = await fetch(neonUrl, {
-      method: 'POST',
-      signal: AbortSignal.timeout(6000),
-      headers: {
-        'Content-Type': 'application/json',
-        'Neon-Connection-String': connStr,
-      },
-      body: JSON.stringify({
-        query: `SELECT id, title, type, year, maturity, rating, quality, synopsis, hero_image, card_image, duration_label, is_hero_featured
-                FROM play_streaming_catalog
-                WHERE id NOT LIKE '%-ep%' AND id IS NOT NULL AND id != 'stream-undefined'
-                ORDER BY is_hero_featured DESC, updated_at DESC
-                LIMIT 200;`,
-      }),
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const rows = data.rows || [];
-      if (Array.isArray(rows) && rows.length > 0) {
-        const seenIds = new Set<string>();
-        const parsed: StreamingTitle[] = [];
-
-        for (const r of rows) {
-          if (!r?.title) continue;
-          const isSeries =
-            r.type === 'Series' ||
-            r.type === 'Animes' ||
-            (r.duration_label && r.duration_label.includes('Ep'));
-          const year = parseInt(r.year, 10) || 2026;
-          const rawIdClean = String(r.id || '')
-            .replace(/^filmbr-/, '')
-            .replace(/^stream-/, '')
-            .trim();
-          const id =
-            rawIdClean && rawIdClean !== 'undefined'
-              ? `stream-${rawIdClean}`
-              : makeStableSlugId(r.title, year);
-          if (seenIds.has(id)) continue;
-          seenIds.add(id);
-
-          const cardImg = resolveMediaImageUrl(r.card_image);
-          const heroImg = resolveMediaImageUrl(r.hero_image || r.card_image);
-          const rating = parseFloat(r.rating) || 8.5;
-
-          parsed.push({
-            id,
-            title: r.title,
-            type: (r.type as StreamingCategory) || (isSeries ? 'Series' : 'Movies'),
-            year,
-            maturity: r.maturity || '14+',
-            rating,
-            quality: (r.quality as '4K HDR' | 'Full HD') || '4K HDR',
-            genres: [r.type || 'Movies'],
-            synopsis: r.synopsis || 'Disponivel em alta definicao.',
-            heroImage: heroImg,
-            cardImage: cardImg,
-            durationLabel: r.duration_label || (isSeries ? '10 Eps' : '2h 10m'),
-            durationSeconds: isSeries ? 2700 : 7200,
-            isHeroFeatured: Boolean(r.is_hero_featured),
-            isTrending: true,
-            isSeries,
-            seasonsCount: 1,
-            seasons: isSeries
-              ? [
-                  {
-                    title: 'Temporada 1',
-                    vodId: rawIdClean,
-                    seasonNumber: 1,
-                    isDefault: true,
-                  },
-                ]
-              : [],
-            episodes: isSeries
-              ? [
-                  {
-                    id: `${id}-s1-e1`,
-                    season: 1,
-                    number: 1,
-                    title: 'Episodio 1',
-                    durationSeconds: 2700,
-                    durationLabel: '45m',
-                    synopsis: `${r.title} - Episodio 1 em alta definicao.`,
-                    thumbnail: cardImg,
-                    subtitles: [],
-                  },
-                ]
-              : [],
-          });
-        }
-        return parsed;
-      }
-    }
-  } catch (err) {
-    console.warn('Neon catalog fetch fallback:', err);
-  }
   return [];
 }
 

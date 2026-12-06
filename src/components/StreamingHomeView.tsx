@@ -2,13 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Hls from 'hls.js';
 import {
   ArrowLeft,
+  Bell,
+  BellRing,
   Check,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Compass,
   Download,
   Film,
   HardDrive,
   Info,
+  ListVideo,
   Loader2,
   Play,
   Plus,
@@ -16,6 +21,7 @@ import {
   Smartphone,
   Star,
   ThumbsUp,
+  Timer,
   Trash2,
   Volume2,
   VolumeX,
@@ -29,8 +35,9 @@ import type {
   WatchProgress,
 } from '../types/streaming';
 import { HOT_SEARCH_KEYWORDS, STREAM_HOME_SECTIONS } from '../data/streaming';
-import { getWatchProgressPercent } from '../utils/streamingLogic';
+import { formatMediaTime, getWatchProgressPercent } from '../utils/streamingLogic';
 import {
+  fetchUpcomingPremieres,
   resolveMediaImageUrl,
   resolveStreamingPlayback,
 } from '../services/streamingService';
@@ -46,6 +53,7 @@ interface StreamingHomeViewProps {
   watchProgress: WatchProgress[];
   myListIds: string[];
   likedIds: string[];
+  remindersIds?: string[];
   isSearching?: boolean;
   suspendPreview?: boolean;
   isMobileOrPwa?: boolean;
@@ -55,6 +63,8 @@ interface StreamingHomeViewProps {
   onSelectTitle: (title: StreamingTitle) => void;
   onToggleMyList: (titleId: string) => void;
   onToggleLike: (titleId: string) => void;
+  onToggleReminder?: (title: StreamingTitle) => void;
+  onRemoveWatchProgress?: (titleId: string) => void;
   onResetFilters: () => void;
   onSearchChange?: (val: string) => void;
   onPlayOfflineMovie?: (movie: OfflineMovieSummary) => void;
@@ -79,6 +89,7 @@ export function StreamingHomeView({
   watchProgress,
   myListIds,
   likedIds,
+  remindersIds = [],
   isSearching = false,
   suspendPreview = false,
   isMobileOrPwa = false,
@@ -88,6 +99,8 @@ export function StreamingHomeView({
   onSelectTitle,
   onToggleMyList,
   onToggleLike,
+  onToggleReminder,
+  onRemoveWatchProgress,
   onResetFilters,
   onSearchChange,
   onPlayOfflineMovie,
@@ -107,6 +120,31 @@ export function StreamingHomeView({
   const [selectedSection, setSelectedSection] = useState<StreamSection | null>(null);
   const [sectionFilter, setSectionFilter] = useState<SectionMediaTypeFilter>('Todos');
   const [sectionInternalSearch, setSectionInternalSearch] = useState<string>('');
+
+  // Discover & Coming Soon interactive state (Hooks MUST run before any conditional returns)
+  const [discoverGenre, setDiscoverGenre] = useState<string>('Todos');
+  const [discoverSort, setDiscoverSort] = useState<'rating' | 'recent' | 'alpha'>('rating');
+  const [discoverType, setDiscoverType] = useState<'Todos' | 'Movies' | 'Series' | 'Animes'>('Todos');
+  const [upcomingItems, setUpcomingItems] = useState<StreamingTitle[]>([]);
+  const [loadingUpcoming, setLoadingUpcoming] = useState(false);
+
+  useEffect(() => {
+    if (navSection !== 'coming-soon' || upcomingItems.length > 0) return;
+    let cancelled = false;
+    setLoadingUpcoming(true);
+    fetchUpcomingPremieres()
+      .then((items) => {
+        if (!cancelled && items.length > 0) {
+          setUpcomingItems(items);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingUpcoming(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [navSection, upcomingItems.length]);
 
   const activeHero = heroTitles[heroIndex] ?? allTitles[0];
   const progressByTitleId = new Map(watchProgress.map((p) => [p.titleId, p]));
@@ -462,6 +500,471 @@ export function StreamingHomeView({
 
   const isFilteredView =
     navSection !== 'home' || typeFilter !== 'All' || searchQuery.trim().length > 0;
+
+  // Dedicated Coming Soon (Em Breve) View with live TMDB premieres + working Bell Reminders
+  if (navSection === 'coming-soon') {
+    const mergedUpcoming =
+      upcomingItems.length > 0
+        ? upcomingItems
+        : allTitles.filter((t) => t.year >= 2026 || t.isComingSoon).slice(0, 24);
+
+    return (
+      <section aria-label="Em Breve e Estreias" className="space-y-6 pb-8 select-none">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5192B]/15 text-[#FF2A3B]">
+              <Timer className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white">Em Breve e Estreias</h1>
+              <p className="mt-0.5 text-xs text-neutral-400">
+                Proximos lancamentos de cinema e series · Ative o sininho para receber lembrete na sua conta
+              </p>
+            </div>
+          </div>
+          {loadingUpcoming && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#161616] px-3 py-1 text-xs text-neutral-300">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FF2A3B]" />
+              Atualizando estreias...
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {mergedUpcoming.map((item) => {
+            const hasReminder = remindersIds.includes(item.id);
+            const inList = myListIds.includes(item.id);
+            return (
+              <article
+                key={item.id}
+                className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141414] transition-colors hover:border-white/20"
+              >
+                <div
+                  onClick={() => onSelectTitle(item)}
+                  className="relative h-44 w-full cursor-pointer overflow-hidden bg-black"
+                >
+                  <img
+                    src={resolveMediaImageUrl(item.heroImage || item.cardImage)}
+                    alt={item.title}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-black/30 to-transparent" />
+                  <div className="absolute left-3 top-3 flex items-center gap-1.5">
+                    <span className="rounded-md bg-[#E5192B] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                      {item.isSeries ? 'Serie' : 'Filme'}
+                    </span>
+                    <span className="rounded-md bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-neutral-200">
+                      {item.releaseNote || item.year}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-4">
+                  <div>
+                    <h2 className="text-sm font-bold text-white line-clamp-1">{item.title}</h2>
+                    <p className="mt-1.5 text-xs leading-relaxed text-neutral-400 line-clamp-3">
+                      {item.synopsis}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onToggleReminder?.(item)}
+                      className={`flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-colors ${
+                        hasReminder
+                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'
+                          : 'bg-[#E5192B] text-white hover:bg-[#FF2436]'
+                      }`}
+                    >
+                      {hasReminder ? (
+                        <>
+                          <BellRing className="h-3.5 w-3.5" />
+                          <span>Lembrete Ativo</span>
+                        </>
+                      ) : (
+                        <>
+                          <Bell className="h-3.5 w-3.5" />
+                          <span>Lembrar-me</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onToggleMyList(item.id)}
+                      aria-label={inList ? 'Remover da Minha Lista' : 'Adicionar a Minha Lista'}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
+                        inList
+                          ? 'border-[#E5192B] bg-[#E5192B] text-white'
+                          : 'border-white/15 bg-[#1D1D1D] text-neutral-200 hover:bg-[#2A2A2A]'
+                      }`}
+                    >
+                      {inList ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectTitle(item)}
+                      aria-label={`Ver detalhes de ${item.title}`}
+                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1D1D1D] border border-white/15 text-neutral-200 hover:bg-[#2A2A2A]"
+                    >
+                      <Info className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
+
+  // Dedicated Discover (Explorar) View with Interactive Genre, Type & Sort Controls
+  if (navSection === 'discover') {
+    const DISCOVER_GENRES = [
+      'Todos',
+      'Acao',
+      'Ficcao',
+      'Terror',
+      'Suspense',
+      'Comedia',
+      'Drama',
+      'Animacao',
+      'Aventura',
+      'Fantasia',
+    ];
+    const normalize = (str: string) =>
+      str
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+    const discoverList = allTitles
+      .filter((t) => {
+        if (discoverType !== 'Todos' && t.type !== discoverType) return false;
+        if (discoverGenre !== 'Todos') {
+          const gNorm = normalize(discoverGenre);
+          const hay = normalize(`${t.genres.join(' ')} ${t.synopsis} ${t.title}`);
+          if (!hay.includes(gNorm)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (discoverSort === 'recent') return b.year - a.year || b.rating - a.rating;
+        if (discoverSort === 'alpha') return a.title.localeCompare(b.title);
+        return b.rating - a.rating || b.year - a.year;
+      })
+      .slice(0, 60);
+
+    return (
+      <section aria-label="Explorar Catalogo" className="space-y-5 pb-8 select-none">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5192B]/15 text-[#FF2A3B]">
+              <Compass className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white">Explorar Catalogo</h1>
+              <p className="mt-0.5 text-xs text-neutral-400">
+                {discoverList.length} titulos encontrados · Filtre por genero, categoria e nota
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Ordenar catalogo"
+              value={discoverSort}
+              onChange={(e) => setDiscoverSort(e.target.value as 'rating' | 'recent' | 'alpha')}
+              className="h-9 rounded-xl border border-white/10 bg-[#161616] px-3 text-xs font-semibold text-white focus:border-[#E5192B] focus:outline-none"
+            >
+              <option value="rating">Melhor Avaliados</option>
+              <option value="recent">Mais Recentes</option>
+              <option value="alpha">Ordem Alfabetica (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Category Pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { id: 'Todos', label: 'Tudo' },
+              { id: 'Movies', label: 'Filmes' },
+              { id: 'Series', label: 'Series' },
+              { id: 'Animes', label: 'Animes' },
+            ] as const
+          ).map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setDiscoverType(cat.id)}
+              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+                discoverType === cat.id
+                  ? 'bg-[#E5192B] text-white'
+                  : 'bg-[#191919] text-neutral-300 hover:bg-[#252525] hover:text-white'
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Genre Chips */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 store-scroll">
+          {DISCOVER_GENRES.map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => setDiscoverGenre(g)}
+              className={`shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                discoverGenre === g
+                  ? 'bg-white text-black'
+                  : 'bg-[#161616] border border-white/10 text-neutral-300 hover:bg-[#222222] hover:text-white'
+              }`}
+            >
+              {g}
+            </button>
+          ))}
+        </div>
+
+        {discoverList.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-[#141414] p-12 text-center">
+            <p className="text-sm font-bold text-white">Nenhum titulo encontrado com esse filtro</p>
+            <button
+              type="button"
+              onClick={() => {
+                setDiscoverGenre('Todos');
+                setDiscoverType('Todos');
+              }}
+              className="mt-3 rounded-xl bg-[#E5192B] px-4 py-2 text-xs font-bold text-white"
+            >
+              Limpar Filtros
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            {discoverList.map((t) => (
+              <article
+                key={t.id}
+                onClick={() => onSelectTitle(t)}
+                className="group cursor-pointer flex flex-col"
+              >
+                <div className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl bg-[#161616] border border-white/[0.06]">
+                  <img
+                    src={resolveMediaImageUrl(t.cardImage)}
+                    alt={t.title}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  />
+                  <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <Star className="h-2.5 w-2.5 fill-[#FF2A3B] text-[#FF2A3B]" />
+                    {t.rating.toFixed(1)}
+                  </span>
+                </div>
+                <h3 className="mt-2 truncate text-xs font-bold text-white group-hover:text-[#FF2A3B]">
+                  {t.title}
+                </h3>
+                <p className="text-[11px] text-neutral-400">
+                  {t.year} · {t.isSeries ? 'Serie' : 'Filme'}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  // Dedicated Recent / Continue Watching View synced to Neon DB
+  if (navSection === 'recent') {
+    const recentEntries = watchProgress
+      .map((prog) => {
+        const titleObj = allTitles.find((t) => t.id === prog.titleId);
+        return titleObj ? { prog, title: titleObj } : null;
+      })
+      .filter((x): x is { prog: WatchProgress; title: StreamingTitle } => Boolean(x));
+
+    return (
+      <section aria-label="Recentes e Continuar Assistindo" className="space-y-6 pb-8 select-none">
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5192B]/15 text-[#FF2A3B]">
+              <Clock className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white">Recentes · Continuar Assistindo</h1>
+              <p className="mt-0.5 text-xs text-neutral-400">
+                Seu progresso fica salvo na sua conta para retomar de onde parou
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {recentEntries.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-[#141414] px-6 py-14 text-center">
+            <Clock className="mx-auto h-10 w-10 text-neutral-500 mb-3" />
+            <p className="text-sm font-bold text-white">Voce ainda nao assistiu nenhum titulo</p>
+            <p className="mt-1 text-xs text-neutral-400">
+              Comece um filme ou serie e ele aparecera aqui automaticamente com seu progresso salvo.
+            </p>
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="mt-4 rounded-xl bg-[#E5192B] px-5 py-2 text-xs font-bold text-white hover:bg-[#FF2436]"
+            >
+              Explorar Inicio
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {recentEntries.map(({ prog, title }) => {
+              const pct = getWatchProgressPercent(prog.currentTimeSeconds, prog.durationSeconds);
+              return (
+                <article
+                  key={title.id}
+                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#141414]"
+                >
+                  <div className="relative h-40 w-full overflow-hidden bg-black">
+                    <img
+                      src={resolveMediaImageUrl(title.heroImage || title.cardImage)}
+                      alt={title.title}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-black/30 to-transparent" />
+                    <div className="absolute bottom-0 inset-x-0 h-1.5 bg-white/20">
+                      <div className="h-full bg-[#E5192B]" style={{ width: `${Math.max(4, pct)}%` }} />
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="truncate text-sm font-bold text-white">{title.title}</h2>
+                      <span className="text-[11px] font-bold text-[#FF2A3B] tabular-nums">{pct}%</span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-neutral-400">
+                      Parou em {formatMediaTime(prog.currentTimeSeconds)} de {formatMediaTime(prog.durationSeconds)}
+                    </p>
+                    <div className="mt-3 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onPlayTitle(title, prog.episodeId)}
+                        className="flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#E5192B] text-xs font-bold text-white hover:bg-[#FF2436]"
+                      >
+                        <Play className="h-3.5 w-3.5 fill-white" />
+                        <span>Retomar</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSelectTitle(title)}
+                        aria-label="Detalhes"
+                        className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1F1F1F] text-neutral-300 hover:text-white"
+                      >
+                        <Info className="h-4 w-4" />
+                      </button>
+                      {onRemoveWatchProgress && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveWatchProgress(title.id)}
+                          aria-label="Remover dos recentes"
+                          className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1F1F1F] text-neutral-400 hover:bg-red-500/20 hover:text-red-300"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  // Dedicated My List View synced to Neon DB
+  if (navSection === 'my-list') {
+    const savedTitles = allTitles.filter((t) => myListIds.includes(t.id));
+    return (
+      <section aria-label="Minha Lista" className="space-y-6 pb-8 select-none">
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5192B]/15 text-[#FF2A3B]">
+              <ListVideo className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white">Minha Lista</h1>
+              <p className="mt-0.5 text-xs text-neutral-400">
+                {savedTitles.length} {savedTitles.length === 1 ? 'titulo salvo' : 'titulos salvos'} na sua conta
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {savedTitles.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-[#141414] px-6 py-14 text-center">
+            <ListVideo className="mx-auto h-10 w-10 text-neutral-500 mb-3" />
+            <p className="text-sm font-bold text-white">Sua lista esta vazia</p>
+            <p className="mt-1 text-xs text-neutral-400">
+              Toque em "+ Minha Lista" em qualquer filme, serie ou anime para guardar aqui.
+            </p>
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="mt-4 rounded-xl bg-[#E5192B] px-5 py-2 text-xs font-bold text-white hover:bg-[#FF2436]"
+            >
+              Descobrir Titulos
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            {savedTitles.map((t) => (
+              <article key={t.id} className="group flex flex-col">
+                <div
+                  onClick={() => onSelectTitle(t)}
+                  className="relative aspect-[2/3] w-full cursor-pointer overflow-hidden rounded-2xl bg-[#161616] border border-white/[0.06]"
+                >
+                  <img
+                    src={resolveMediaImageUrl(t.cardImage)}
+                    alt={t.title}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleMyList(t.id);
+                    }}
+                    aria-label={`Remover ${t.title} da Minha Lista`}
+                    className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/75 text-neutral-200 hover:bg-[#E5192B] hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <h3 className="mt-2 truncate text-xs font-bold text-white">{t.title}</h3>
+                <button
+                  type="button"
+                  onClick={() => onPlayTitle(t)}
+                  className="mt-1.5 inline-flex h-8 items-center justify-center gap-1 rounded-xl bg-[#E5192B] text-[11px] font-bold text-white hover:bg-[#FF2436]"
+                >
+                  <Play className="h-3 w-3 fill-white" />
+                  <span>Assistir</span>
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   if (navSection === 'downloads') {
     const totalBytes = offlineMovies.reduce((sum, m) => sum + (m.sizeBytes || 0), 0);

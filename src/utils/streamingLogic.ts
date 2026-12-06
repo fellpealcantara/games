@@ -106,7 +106,8 @@ export function filterStreamingTitles(
   let base = titles;
 
   if (params.navSection === 'coming-soon') {
-    base = titles.filter((t) => t.isComingSoon);
+    const tagged = titles.filter((t) => t.isComingSoon);
+    base = tagged.length > 0 ? tagged : titles.filter((t) => t.year >= 2026);
   } else if (params.navSection === 'my-list') {
     base = titles.filter((t) => params.myListIds.includes(t.id));
   } else if (params.navSection === 'downloads') {
@@ -126,8 +127,16 @@ export function filterStreamingTitles(
   }
 
   return base.filter((title) => {
-    if (params.typeFilter !== 'All' && title.type !== params.typeFilter) {
-      return false;
+    if (params.typeFilter !== 'All') {
+      if (params.typeFilter === 'TV-Shows') {
+        // TV-Shows matches TV-Shows plus live-action/non-anime TV series & dramas
+        const isTvShow =
+          title.type === 'TV-Shows' ||
+          (title.type === 'Series' && !title.genres.some((g) => /anime/i.test(g)));
+        if (!isTvShow) return false;
+      } else if (title.type !== params.typeFilter) {
+        return false;
+      }
     }
     if (q.length > 0) {
       const hay = [title.title, title.type, title.synopsis, ...title.genres]

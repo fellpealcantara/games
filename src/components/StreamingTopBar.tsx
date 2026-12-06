@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Bell, Menu, Search, SlidersHorizontal, X } from 'lucide-react';
-import { POPOVER_VARIANTS, SPRING_SNAPPY, TAP_BUTTON } from '../utils/motion';
-import type { StreamingTypeFilter } from '../types/streaming';
+import type { StreamingTitle, StreamingTypeFilter } from '../types/streaming';
 import type { UserProfile } from '../types/store';
 import avatarWinotikk from '../assets/images/avatar_winotikk_1795288189423.jpg';
+import { POPOVER_VARIANTS, SPRING_SNAPPY, TAP_BUTTON } from '../utils/motion';
+
+export interface AppNotificationItem {
+  id: string;
+  title: string;
+  body: string;
+  tag?: string;
+  targetTitle?: StreamingTitle;
+}
 
 interface StreamingTopBarProps {
   searchQuery: string;
@@ -12,6 +20,9 @@ interface StreamingTopBarProps {
   typeFilter: StreamingTypeFilter;
   onSelectTypeFilter: (filter: StreamingTypeFilter) => void;
   profile: UserProfile;
+  isAuthenticated?: boolean;
+  notifications?: AppNotificationItem[];
+  onSelectNotification?: (item: AppNotificationItem) => void;
   onOpenProfile: () => void;
   onOpenAuth?: () => void;
   onOpenMobileMenu: () => void;
@@ -26,15 +37,19 @@ export function StreamingTopBar({
   typeFilter,
   onSelectTypeFilter,
   profile,
+  isAuthenticated = false,
+  notifications = [],
+  onSelectNotification,
   onOpenProfile,
   onOpenAuth,
   onOpenMobileMenu,
 }: StreamingTopBarProps) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(2);
+  const [seenCount, setSeenCount] = useState(0);
   const notifRef = useRef<HTMLDivElement>(null);
   const filterRef = useRef<HTMLDivElement>(null);
+  const unreadCount = Math.max(0, notifications.length - seenCount);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -53,49 +68,48 @@ export function StreamingTopBar({
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
-      {/* Left: Mobile Menu + Identical Search Bar to Games TopBar */}
-      <div className="flex flex-1 items-center gap-2.5 min-w-[220px] max-w-[360px]">
-        <button
+      {/* Left: Mobile Menu + Search Bar */}
+      <div className="flex flex-1 items-center gap-2.5 min-w-[200px] max-w-[360px]">
+        <motion.button
           type="button"
+          whileTap={TAP_BUTTON}
           onClick={onOpenMobileMenu}
-          aria-label="Open navigation menu"
+          aria-label="Abrir menu de navegacao"
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#141414] border border-white/[0.08] text-neutral-300 hover:bg-[#1E1E1E] hover:text-white lg:hidden"
         >
           <Menu className="h-5 w-5" />
-        </button>
+        </motion.button>
 
         <div ref={filterRef} className="relative flex-1">
           <div className="flex h-11 items-center rounded-2xl bg-[#141414] pl-3.5 pr-1.5 border border-white/[0.08] focus-within:border-[#E5192B] transition-colors">
-            <Search
-              className="h-4 w-4 shrink-0 text-[#7A7A80]"
-              aria-hidden="true"
-            />
+            <Search className="h-4 w-4 shrink-0 text-[#7A7A80]" aria-hidden="true" />
             <label htmlFor="streaming-search-input" className="sr-only">
-              Search movies, series, and animes
+              Buscar filmes, series e animes
             </label>
             <input
               id="streaming-search-input"
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search for movies, series, animes"
+              placeholder="Buscar filmes, series, animes..."
               className="h-full w-full bg-transparent px-2.5 text-[13px] text-white placeholder-[#7A7A80] focus:outline-none"
             />
             {searchQuery.length > 0 && (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                aria-label="Clear streaming search"
+                aria-label="Limpar busca"
                 className="mr-1 flex h-6 w-6 items-center justify-center rounded-md text-neutral-400 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
-            <button
+            <motion.button
               type="button"
+              whileTap={TAP_BUTTON}
               onClick={() => setFilterOpen((prev) => !prev)}
               aria-expanded={filterOpen}
-              aria-label="Filter streaming catalog"
+              aria-label="Filtrar catalogo"
               className={`relative flex h-8 w-10 shrink-0 items-center justify-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B] ${
                 filterOpen || typeFilter !== 'All'
                   ? 'bg-[#E5192B] text-white'
@@ -103,14 +117,14 @@ export function StreamingTopBar({
               }`}
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </motion.button>
           </div>
 
           <AnimatePresence>
             {filterOpen && (
               <motion.div
                 role="dialog"
-                aria-label="Streaming catalog filters"
+                aria-label="Filtros do catalogo"
                 variants={POPOVER_VARIANTS}
                 initial="initial"
                 animate="animate"
@@ -118,7 +132,7 @@ export function StreamingTopBar({
                 className="absolute left-0 top-full z-40 mt-2 w-[270px] rounded-2xl border border-white/10 bg-[#161616]/98 p-4 shadow-2xl backdrop-blur-xl"
               >
                 <div className="mb-2.5 flex items-center justify-between">
-                  <h3 className="text-xs font-semibold text-white">Filter by Category</h3>
+                  <h3 className="text-xs font-semibold text-white">Filtrar por Categoria</h3>
                   {typeFilter !== 'All' && (
                     <button
                       type="button"
@@ -128,7 +142,7 @@ export function StreamingTopBar({
                       }}
                       className="text-xs font-medium text-[#FF2A3B] hover:text-[#FF4D5C]"
                     >
-                      Reset
+                      Limpar
                     </button>
                   )}
                 </div>
@@ -158,11 +172,11 @@ export function StreamingTopBar({
         </div>
       </div>
 
-      {/* Right: Category Links + Notifications + Profile (Pixel-perfect matching user print) */}
-      <div className="flex items-center gap-7 sm:gap-9 shrink-0">
-        <nav aria-label="Streaming categories" className="hidden md:flex items-center gap-8 lg:gap-10">
+      {/* Right: Category Tabs + Live Bell Notifications + Login/Profile */}
+      <div className="flex items-center gap-5 sm:gap-8 shrink-0">
+        <nav aria-label="Streaming categories" className="hidden md:flex items-center gap-7 lg:gap-9">
           {STREAM_TABS.map((tab) => {
-            const isActive = typeFilter === tab || (typeFilter === 'All' && tab === 'Movies');
+            const isActive = typeFilter === tab;
             return (
               <motion.button
                 key={tab}
@@ -170,10 +184,8 @@ export function StreamingTopBar({
                 whileTap={TAP_BUTTON}
                 onClick={() => onSelectTypeFilter(typeFilter === tab ? 'All' : tab)}
                 aria-pressed={isActive}
-                className={`relative text-[15px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2FF] px-1 py-1 ${
-                  isActive
-                    ? 'text-[#00D2FF]'
-                    : 'text-white hover:text-[#00D2FF]'
+                className={`relative text-[14.5px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2FF] px-1 py-1 ${
+                  isActive ? 'text-[#00D2FF]' : 'text-white hover:text-[#00D2FF]'
                 }`}
               >
                 <span>{tab}</span>
@@ -189,68 +201,119 @@ export function StreamingTopBar({
           })}
         </nav>
 
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-2.5 sm:gap-3.5">
+          {/* Live Bell Notifications */}
           <div ref={notifRef} className="relative">
-            <button
+            <motion.button
               type="button"
+              whileTap={TAP_BUTTON}
               onClick={() => {
                 setNotifOpen((prev) => !prev);
-                setUnreadCount(0);
+                setSeenCount(notifications.length);
               }}
-              aria-label="Streaming notifications"
+              aria-label="Notificacoes"
               aria-expanded={notifOpen}
-              className="relative flex h-11 w-11 items-center justify-center rounded-[16px] bg-[#141416] border border-white/[0.04] text-white transition-colors hover:bg-[#1E1E22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2FF]"
+              className="relative flex h-11 w-11 items-center justify-center rounded-[16px] bg-[#141416] border border-white/[0.06] text-white transition-colors hover:bg-[#1E1E22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2FF]"
             >
               <div className="relative flex items-center justify-center">
                 <Bell className="h-5 w-5 text-white" aria-hidden="true" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#EF4444]" />
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E5192B] px-1 text-[9px] font-bold text-white">
+                    {unreadCount}
+                  </span>
                 )}
               </div>
-            </button>
+            </motion.button>
 
-            {notifOpen && (
-              <div
-                role="dialog"
-                aria-label="Notifications"
-                className="absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl border border-white/10 bg-[#161616] p-4 shadow-2xl"
-              >
-                <div className="text-xs font-semibold text-white">Atualizações</div>
-                <ul className="mt-3 space-y-2.5 text-xs">
-                  <li className="rounded-xl bg-[#1F1F1F] p-2.5">
-                    <div className="font-semibold text-white">Stranger Things · Temporada 5</div>
-                    <p className="mt-0.5 text-neutral-400">Novos episódios disponíveis em 4K HDR.</p>
-                  </li>
-                  <li className="rounded-xl bg-[#1F1F1F] p-2.5">
-                    <div className="font-semibold text-white">Deadpool & Wolverine</div>
-                    <p className="mt-0.5 text-neutral-400">Disponível com áudio Dublado e Legendado.</p>
-                  </li>
-                </ul>
-              </div>
-            )}
+            <AnimatePresence>
+              {notifOpen && (
+                <motion.div
+                  role="dialog"
+                  aria-label="Notificacoes"
+                  variants={POPOVER_VARIANTS}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className="absolute right-0 top-full z-40 mt-2 w-80 max-w-[90vw] rounded-2xl border border-white/10 bg-[#161616]/98 p-4 shadow-2xl backdrop-blur-xl"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-white">Notificacoes</span>
+                    <button
+                      type="button"
+                      onClick={() => setSeenCount(notifications.length)}
+                      className="text-[11px] font-semibold text-[#FF2A3B] hover:text-[#FF4D5C]"
+                    >
+                      Marcar lidas
+                    </button>
+                  </div>
+                  {notifications.length === 0 ? (
+                    <p className="mt-3 text-xs text-neutral-400">
+                      Nenhuma notificacao nova no momento.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto store-scroll text-xs">
+                      {notifications.map((item) => (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNotifOpen(false);
+                              onSelectNotification?.(item);
+                            }}
+                            className="w-full rounded-xl bg-[#1F1F1F] p-2.5 text-left transition-colors hover:bg-[#2A2A2A]"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-white truncate">{item.title}</span>
+                              {item.tag && (
+                                <span className="shrink-0 rounded bg-[#E5192B]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#FF2A3B]">
+                                  {item.tag}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-neutral-400 line-clamp-2">{item.body}</p>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          <button
+          {/* Profile / Free Login Button */}
+          <motion.button
             type="button"
-            onClick={onOpenProfile}
-            aria-label={`View profile for ${profile.username}`}
-            className="flex h-11 items-center gap-3 rounded-[16px] bg-[#141416] border border-white/[0.04] pl-2.5 pr-4 text-left transition-colors hover:bg-[#1E1E22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2FF]"
+            whileTap={TAP_BUTTON}
+            onClick={() => {
+              if (!isAuthenticated && onOpenAuth) {
+                onOpenAuth();
+              } else {
+                onOpenProfile();
+              }
+            }}
+            aria-label={isAuthenticated ? `Perfil de ${profile.username}` : 'Entrar ou Criar Conta Gratis'}
+            className={`flex h-11 items-center gap-3 rounded-[16px] border pl-2.5 pr-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2FF] ${
+              isAuthenticated
+                ? 'bg-[#141416] border-white/[0.06] hover:bg-[#1E1E22]'
+                : 'bg-[#E5192B]/15 border-[#E5192B]/40 hover:bg-[#E5192B]/25'
+            }`}
           >
             <img
               src={profile.avatarImage || avatarWinotikk}
               alt={profile.username}
               referrerPolicy="no-referrer"
-              className="h-8 w-8 rounded-full object-cover ring-1 ring-white/10"
+              className="h-8 w-8 rounded-full object-cover ring-1 ring-white/15"
             />
             <div className="hidden sm:flex flex-col leading-tight">
-              <span className="text-[13.5px] font-bold text-white tracking-tight whitespace-nowrap">
-                {profile.username}
+              <span className="text-[13px] font-bold text-white tracking-tight whitespace-nowrap max-w-[125px] truncate">
+                {isAuthenticated ? profile.username : 'Entrar / Criar Conta'}
               </span>
-              <span className="text-[11.5px] font-medium text-[#EF4444] whitespace-nowrap">
-                View profile
+              <span className="text-[11px] font-medium text-[#FF2A3B] whitespace-nowrap">
+                {isAuthenticated ? 'Perfil na Nuvem' : '100% Gratuito'}
               </span>
             </div>
-          </button>
+          </motion.button>
         </div>
       </div>
     </header>

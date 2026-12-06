@@ -22,6 +22,10 @@
       "destination": "/api/sub"
     },
     {
+      "source": "/api/user",
+      "destination": "/api/user"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

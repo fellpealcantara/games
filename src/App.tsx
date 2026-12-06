@@ -45,12 +45,13 @@ import { GameCard } from './components/GameCard';
 import { CategoriesView } from './components/CategoriesView';
 import { LibraryView } from './components/LibraryView';
 import { GameDetailModal } from './components/GameDetailModal';
-import { StreamingTopBar } from './components/StreamingTopBar';
+import { StreamingTopBar, type AppNotificationItem } from './components/StreamingTopBar';
 import { StreamingHomeView } from './components/StreamingHomeView';
 import { StreamingDetailModal } from './components/StreamingDetailModal';
 import { StreamingSettingsHelpModal } from './components/StreamingSettingsHelpModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
+import { neonSaveManager, type CloudUserRecord } from './lib/neonClient';
 
 // Lazy-loaded heavy modals & engines (keeps initial load ultra-fast on desktop & mobile PWA)
 const VideoPlayerModal = lazy(() =>
@@ -293,9 +294,33 @@ export default function App() {
   const [streamUtilityModal, setStreamUtilityModal] = useState<'settings' | 'help' | null>(null);
   const [streamingSearchResults, setStreamingSearchResults] = useState<StreamingTitle[]>([]);
   const [isSearchingStreaming, setIsSearchingStreaming] = useState(false);
+  const [remindersIds, setRemindersIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('play_reminders_v1');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [reminderTitles, setReminderTitles] = useState<Record<string, StreamingTitle>>({});
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    try {
+      const raw = localStorage.getItem('play_auth_user_v1');
+      if (!raw) return false;
+      const u = JSON.parse(raw);
+      return Boolean(u?.email && u.email !== 'playerone@play.app');
+    } catch {
+      return false;
+    }
+  });
+  const [isFirstVisitPrompt, setIsFirstVisitPrompt] = useState<boolean>(false);
   const [authOpen, setAuthOpen] = useState(() => {
     try {
-      return new URLSearchParams(window.location.search).get('auth') === 'true';
+      if (new URLSearchParams(window.location.search).get('auth') === 'true') return true;
+      const hasUser = Boolean(localStorage.getItem('play_auth_user_v1'));
+      const seenOnboarding = Boolean(localStorage.getItem('play_onboarding_seen_v1'));
+      // First visit: invite visitor to create a free account saved in Neon PostgreSQL
+      return !hasUser && !seenOnboarding;
     } catch {
       return false;
     }
@@ -315,29 +340,88 @@ export default function App() {
     });
   }, []);
 
-  // Restore authenticated session from localStorage
+  // Hydrate authenticated user profile & cloud preferences from Neon PostgreSQL (/api/user)
+  const applyCloudUser = useCallback((u: CloudUserRecord) => {
+    setIsAuthenticated(Boolean(u.email && u.email !== 'playerone@play.app'));
+    setProfile((prev) => ({
+      ...prev,
+      email: u.email,
+      username: u.username || prev.username,
+      statusText: u.statusText || prev.statusText,
+      avatarImage: u.avatarUrl || prev.avatarImage,
+    }));
+    if (Array.isArray(u.streamingListIds)) setMyListIds(u.streamingListIds);
+    if (Array.isArray(u.streamingLikedIds)) setLikedIds(u.streamingLikedIds);
+    if (Array.isArray(u.watchProgress) && u.watchProgress.length > 0) setWatchProgress(u.watchProgress);
+    if (Array.isArray(u.remindersIds)) setRemindersIds(u.remindersIds);
+    if (Array.isArray(u.libraryIds) && u.libraryIds.length > 0) setLibraryIds(u.libraryIds);
+    if (Array.isArray(u.wishlistIds) && u.wishlistIds.length > 0) setWishlistIds(u.wishlistIds);
+    if (u.streamingSettings && Object.keys(u.streamingSettings).length > 0) {
+      setStreamingSettings((prev) => ({ ...prev, ...u.streamingSettings }));
+    }
+  }, []);
+
   useEffect(() => {
     try {
+      const hasUser = Boolean(localStorage.getItem('play_auth_user_v1'));
+      const seenOnboarding = Boolean(localStorage.getItem('play_onboarding_seen_v1'));
+      if (!hasUser && !seenOnboarding) {
+        setIsFirstVisitPrompt(true);
+      }
       const raw = localStorage.getItem('play_auth_user_v1');
       if (raw) {
-        const u = JSON.parse(raw);
-        if (u?.email) {
-          setProfile((prev) => ({
-            ...prev,
-            email: u.email,
-            username: u.username || prev.username,
-            statusText: u.statusText || prev.statusText,
-          }));
-          if (Array.isArray(u.streamingListIds) && u.streamingListIds.length > 0) {
-            setMyListIds(u.streamingListIds);
-          }
-          if (Array.isArray(u.streamingLikedIds) && u.streamingLikedIds.length > 0) {
-            setLikedIds(u.streamingLikedIds);
-          }
+        const localUser = JSON.parse(raw);
+        if (localUser?.email) {
+          applyCloudUser(localUser);
+          neonSaveManager.fetchUserProfile(localUser.email).then((cloudUser) => {
+            if (cloudUser) {
+              localStorage.setItem('play_auth_user_v1', JSON.stringify(cloudUser));
+              applyCloudUser(cloudUser);
+            }
+          });
         }
       }
     } catch {}
-  }, []);
+  }, [applyCloudUser]);
+
+  // Persist reminders locally
+  useEffect(() => {
+    try {
+      localStorage.setItem('play_reminders_v1', JSON.stringify(remindersIds));
+    } catch {}
+  }, [remindersIds]);
+
+  // Debounced auto-sync of all preferences, Continue Watching, My List & Profile to Neon PostgreSQL
+  useEffect(() => {
+    if (!isAuthenticated || !profile.email) return;
+    const timer = window.setTimeout(() => {
+      neonSaveManager.syncFullUserProfile({
+        email: profile.email!,
+        username: profile.username,
+        statusText: profile.statusText,
+        watchProgress,
+        streamingListIds: myListIds,
+        streamingLikedIds: likedIds,
+        remindersIds,
+        streamingSettings,
+        libraryIds,
+        wishlistIds,
+      });
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [
+    isAuthenticated,
+    profile.email,
+    profile.username,
+    profile.statusText,
+    watchProgress,
+    myListIds,
+    likedIds,
+    remindersIds,
+    streamingSettings,
+    libraryIds,
+    wishlistIds,
+  ]);
 
   // Fetch full live & cloud streaming catalog on startup
   useEffect(() => {
@@ -638,6 +722,64 @@ export default function App() {
     setLikedIds((prev) => toggleIdInList(prev, titleId));
   };
 
+  const handleToggleReminder = useCallback((item: StreamingTitle) => {
+    setRemindersIds((prev) => {
+      const exists = prev.includes(item.id);
+      return exists ? prev.filter((id) => id !== item.id) : [item.id, ...prev];
+    });
+    setReminderTitles((prev) => ({ ...prev, [item.id]: item }));
+  }, []);
+
+  const handleRemoveWatchProgress = useCallback((titleId: string) => {
+    setWatchProgress((prev) => prev.filter((p) => p.titleId !== titleId));
+  }, []);
+
+  // Live dynamic notifications for the top-bar Bell (Sininho)
+  const notifications = useMemo<AppNotificationItem[]>(() => {
+    const items: AppNotificationItem[] = [];
+    if (isAuthenticated) {
+      items.push({
+        id: 'notif-cloud-active',
+        title: `Bem-vindo, ${profile.username}`,
+        body: 'Sua conta gratuita esta sincronizada no Neon PostgreSQL (progresso, lista e preferencias).',
+        tag: 'Nuvem',
+      });
+    } else {
+      items.push({
+        id: 'notif-create-account',
+        title: 'Crie sua conta gratuita',
+        body: 'Salve o que voce assiste, sua lista e preferencias na nuvem em qualquer dispositivo.',
+        tag: 'Gratis',
+      });
+    }
+
+    for (const remId of remindersIds.slice(0, 4)) {
+      const found = reminderTitles[remId] || streamingCatalog.find((t) => t.id === remId);
+      if (found) {
+        items.push({
+          id: `notif-rem-${found.id}`,
+          title: `Lembrete: ${found.title}`,
+          body: `Estreia ${found.releaseNote || found.year}. Toque para abrir detalhes.`,
+          tag: 'Em Breve',
+          targetTitle: found,
+        });
+      }
+    }
+
+    const latestReleases = streamingCatalog.filter((t) => t.year >= 2026).slice(0, 3);
+    for (const rel of latestReleases) {
+      items.push({
+        id: `notif-new-${rel.id}`,
+        title: rel.title,
+        body: `Lancamento ${rel.year} disponivel em 1080p com legendas PT-BR.`,
+        tag: 'Novo',
+        targetTitle: rel,
+      });
+    }
+
+    return items;
+  }, [isAuthenticated, profile.username, remindersIds, reminderTitles, streamingCatalog]);
+
   const handleStartMovieDownload = useCallback(
     async (movie: StreamingTitle) => {
       if (!pwa.isMobileOrPwa || movie.isSeries) return;
@@ -828,6 +970,15 @@ export default function App() {
                   }
                 }}
                 profile={profile}
+                isAuthenticated={isAuthenticated}
+                notifications={notifications}
+                onSelectNotification={(item) => {
+                  if (item.id === 'notif-create-account') {
+                    setAuthOpen(true);
+                  } else if (item.targetTitle) {
+                    setSelectedStreamTitle(item.targetTitle);
+                  }
+                }}
                 onOpenProfile={() => setAiProfileOpen(true)}
                 onOpenAuth={() => setAuthOpen(true)}
                 onOpenMobileMenu={() => setMobileSidebarOpen(true)}
@@ -852,6 +1003,7 @@ export default function App() {
                       watchProgress={watchProgress}
                       myListIds={myListIds}
                       likedIds={likedIds}
+                      remindersIds={remindersIds}
                       isSearching={isSearchingStreaming}
                       suspendPreview={Boolean(activePlayer || selectedStreamTitle)}
                       isMobileOrPwa={pwa.isMobileOrPwa}
@@ -861,6 +1013,8 @@ export default function App() {
                       onSelectTitle={(title) => setSelectedStreamTitle(title)}
                       onToggleMyList={handleToggleMyList}
                       onToggleLike={handleToggleLike}
+                      onToggleReminder={handleToggleReminder}
+                      onRemoveWatchProgress={handleRemoveWatchProgress}
                       onResetFilters={handleResetStreamingFilters}
                       onSearchChange={setStreamingSearch}
                       onPlayOfflineMovie={handlePlayOfflineMovie}
@@ -889,7 +1043,7 @@ export default function App() {
                 profile={profile}
                 onOpenWishlist={() => setWishlistOpen(true)}
                 onOpenCart={() => setCartOpen(true)}
-                onOpenProfile={() => setAiProfileOpen(true)}
+                onOpenProfile={() => (isAuthenticated ? setAiProfileOpen(true) : setAuthOpen(true))}
                 onOpenMobileMenu={() => setMobileSidebarOpen(true)}
               />
 
@@ -1191,20 +1345,19 @@ export default function App() {
         {authOpen && (
           <AuthModal
             open={authOpen}
-            onClose={() => setAuthOpen(false)}
+            defaultTab="register"
+            isFirstVisit={isFirstVisitPrompt}
+            initialWatchProgress={watchProgress}
+            initialListIds={myListIds}
+            initialLikedIds={likedIds}
+            initialSettings={streamingSettings}
+            onClose={() => {
+              setAuthOpen(false);
+              setIsFirstVisitPrompt(false);
+            }}
             onLoginSuccess={(u) => {
-              setProfile((prev) => ({
-                ...prev,
-                email: u.email,
-                username: u.username,
-                statusText: u.statusText,
-              }));
-              if (Array.isArray(u.streamingListIds) && u.streamingListIds.length > 0) {
-                setMyListIds(u.streamingListIds);
-              }
-              if (Array.isArray(u.streamingLikedIds) && u.streamingLikedIds.length > 0) {
-                setLikedIds(u.streamingLikedIds);
-              }
+              applyCloudUser(u);
+              setIsFirstVisitPrompt(false);
             }}
           />
         )}
@@ -1218,7 +1371,10 @@ export default function App() {
             myListIds={myListIds}
             ownedCount={libraryIds.length}
             onClose={() => setAiProfileOpen(false)}
-            onOpenLogin={() => setAuthOpen(true)}
+            onOpenLogin={() => {
+              setAiProfileOpen(false);
+              setAuthOpen(true);
+            }}
             onSaveProfile={(updates) =>
               setProfile((prev) => ({
                 ...prev,
@@ -1228,6 +1384,7 @@ export default function App() {
             }
             onLogout={() => {
               localStorage.removeItem('play_auth_user_v1');
+              setIsAuthenticated(false);
               setProfile(INITIAL_USER_PROFILE);
               setAiProfileOpen(false);
               setAuthOpen(true);

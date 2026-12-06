@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { Readable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 function importApiModule(relPath: string) {
   const abs = path.resolve(process.cwd(), relPath);
@@ -16,36 +16,43 @@ function localVercelApiPlugin(): Plugin {
     middlewares.use(async (req: any, res: any, next: any) => {
       const urlStr: string = req.url || '';
 
-      // 1. /api/stream (Node-style Vercel handler)
-      if (urlStr.startsWith('/api/stream')) {
-        try {
-          const mod = await importApiModule('api/stream.js');
-          const fakeRes = {
-            statusCode: 200,
-            setHeader: (k: string, v: string) => res.setHeader(k, v),
-            status(code: number) {
-              this.statusCode = code;
-              res.statusCode = code;
-              return this;
-            },
-            json(obj: any) {
-              res.setHeader('Content-Type', 'application/json; charset=utf-8');
-              res.end(JSON.stringify(obj));
-            },
-            send(body: any) {
-              res.end(body);
-            },
-            end(body?: any) {
-              res.end(body);
-            },
-          };
-          await mod.default(req, fakeRes);
-        } catch (err: any) {
-          res.statusCode = 500;
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify({ error: err?.message || 'Local stream API error' }));
+      // 1. Node-style Vercel handlers: /api/stream, /api/user
+      const nodeRouteMap: Array<[RegExp, string]> = [
+        [/^\/api\/stream(\?|$)/, 'api/stream.js'],
+        [/^\/api\/user(\?|$)/, 'api/user.js'],
+      ];
+
+      for (const [regex, modulePath] of nodeRouteMap) {
+        if (regex.test(urlStr)) {
+          try {
+            const mod = await importApiModule(modulePath);
+            const fakeRes = {
+              statusCode: 200,
+              setHeader: (k: string, v: string) => res.setHeader(k, v),
+              status(code: number) {
+                this.statusCode = code;
+                res.statusCode = code;
+                return this;
+              },
+              json(obj: any) {
+                res.setHeader('Content-Type', 'application/json; charset=utf-8');
+                res.end(JSON.stringify(obj));
+              },
+              send(body: any) {
+                res.end(body);
+              },
+              end(body?: any) {
+                res.end(body);
+              },
+            };
+            await mod.default(req, fakeRes);
+          } catch (err: any) {
+            res.statusCode = 500;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ error: err?.message || 'Local API error' }));
+          }
+          return;
         }
-        return;
       }
 
       // 2. Edge-style Vercel handlers: /api/hls, /api/sub, /api/roms/*, /api/rom
@@ -108,7 +115,12 @@ function localVercelApiPlugin(): Plugin {
   };
 }
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  // Load .env variables into process.env so local /api/user connects directly to Neon PostgreSQL
+  const env = loadEnv(mode, process.cwd(), '');
+  for (const [k, v] of Object.entries(env)) {
+    if (!process.env[k]) process.env[k] = v;
+  }
   return {
     plugins: [
       tailwindcss(),

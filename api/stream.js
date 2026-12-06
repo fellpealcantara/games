@@ -436,6 +436,165 @@ export default async function handler(req, res) {
     const season = seasonParam > 0 ? seasonParam : detectedSeason || 1;
     const episode = Math.max(1, episodeParam);
 
+    // Mode upcoming: real upcoming movies & airing series from TMDB for Coming Soon (Em Breve)
+    if (mode === 'upcoming') {
+      const [upMovies, onAirTv] = await Promise.all([
+        fetchJson(`${TMDB_BASE}/movie/upcoming?api_key=${TMDB_KEY}&language=pt-BR&region=BR&page=1`),
+        fetchJson(`${TMDB_BASE}/tv/on_the_air?api_key=${TMDB_KEY}&language=pt-BR&page=1`),
+      ]);
+      const mapItem = (item, isTvItem) => ({
+        id: `tmdb-upcoming-${isTvItem ? 'tv' : 'mv'}-${item.id}`,
+        tmdbId: item.id,
+        title: item.title || item.name || '',
+        type: isTvItem ? 'Series' : 'Movies',
+        isSeries: isTvItem,
+        year: parseInt(String(item.release_date || item.first_air_date || '2026').slice(0, 4), 10) || 2026,
+        releaseDate: item.release_date || item.first_air_date || 'Em Breve 2026',
+        rating: typeof item.vote_average === 'number' && item.vote_average > 0 ? Number(item.vote_average.toFixed(1)) : 8.0,
+        synopsis: item.overview || 'Estreia programada em breve no catalogo em alta definicao.',
+        cardImage: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : '',
+        heroImage: item.backdrop_path ? `https://image.tmdb.org/t/p/w1280${item.backdrop_path}` : '',
+      });
+      const movies = (upMovies?.results || []).filter((x) => x.poster_path).slice(0, 12).map((x) => mapItem(x, false));
+      const tv = (onAirTv?.results || []).filter((x) => x.poster_path).slice(0, 8).map((x) => mapItem(x, true));
+      return res.status(200).json({ success: true, items: [...movies, ...tv] });
+    }
+
+    // Mode upcoming: real upcoming movies & airing series from TMDB for Coming Soon (Em Breve)
+    if (mode === 'upcoming') {
+      const [upMovies, upTv] = await Promise.all([
+        fetchJson(`${TMDB_BASE}/movie/upcoming?api_key=${TMDB_KEY}&language=pt-BR&region=BR&page=1`),
+        fetchJson(`${TMDB_BASE}/tv/on_the_air?api_key=${TMDB_KEY}&language=pt-BR&page=1`),
+      ]);
+      const mapItem = (item, isTvItem) => ({
+        id: `tmdb-${isTvItem ? 'tv' : 'movie'}-${item.id}`,
+        tmdbId: item.id,
+        title: item.title || item.name || 'Estreia',
+        type: isTvItem ? 'Series' : 'Movies',
+        isSeries: isTvItem,
+        isComingSoon: true,
+        year: parseInt(String(item.release_date || item.first_air_date || '2026').slice(0, 4), 10) || 2026,
+        releaseNote: item.release_date || item.first_air_date || 'Em breve',
+        maturity: item.adult ? '18+' : '14+',
+        rating: typeof item.vote_average === 'number' && item.vote_average > 0 ? Number(item.vote_average.toFixed(1)) : 8.0,
+        quality: '4K HDR',
+        genres: isTvItem ? ['Serie', 'Estreia'] : ['Filme', 'Estreia'],
+        synopsis: item.overview || 'Estreia em breve no catalogo PLAY em Full HD.',
+        heroImage: item.backdrop_path
+          ? `https://image.tmdb.org/t/p/w1280${item.backdrop_path}`
+          : item.poster_path
+            ? `https://image.tmdb.org/t/p/w780${item.poster_path}`
+            : '',
+        cardImage: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : '',
+        durationLabel: isTvItem ? 'Nova Temporada' : 'Lancamento',
+        durationSeconds: isTvItem ? 2700 : 6600,
+      });
+
+      const items = [
+        ...((upMovies?.results || []).filter((m) => m.poster_path).slice(0, 12).map((m) => mapItem(m, false))),
+        ...((upTv?.results || []).filter((t) => t.poster_path).slice(0, 10).map((t) => mapItem(t, true))),
+      ];
+
+      return res.status(200).json({ success: true, items });
+    }
+
+    // Mode upcoming: return real upcoming cinema & TV premieres from TMDB in PT-BR
+    if (mode === 'upcoming') {
+      const [upMovies, upTv] = await Promise.all([
+        fetchJson(`${TMDB_BASE}/movie/upcoming?api_key=${TMDB_KEY}&language=pt-BR&region=BR&page=1`),
+        fetchJson(`${TMDB_BASE}/tv/on_the_air?api_key=${TMDB_KEY}&language=pt-BR&page=1`),
+      ]);
+      const items = [];
+      for (const m of (upMovies?.results || []).slice(0, 12)) {
+        if (!m.poster_path) continue;
+        items.push({
+          id: `upcoming-movie-${m.id}`,
+          tmdbId: m.id,
+          title: m.title || m.original_title || 'Estreia',
+          type: 'Movies',
+          isSeries: false,
+          isComingSoon: true,
+          year: m.release_date ? parseInt(m.release_date.slice(0, 4), 10) : 2026,
+          releaseNote: m.release_date ? `Estreia prevista: ${m.release_date.split('-').reverse().join('/')}` : 'Em Breve',
+          maturity: '14+',
+          rating: typeof m.vote_average === 'number' && m.vote_average > 0 ? Number(m.vote_average.toFixed(1)) : 7.5,
+          quality: '4K HDR',
+          genres: ['Lancamento', 'Em Breve'],
+          synopsis: m.overview || 'Proximo lancamento confirmado no catalogo em alta definicao.',
+          heroImage: m.backdrop_path
+            ? `https://image.tmdb.org/t/p/w1280${m.backdrop_path}`
+            : `https://image.tmdb.org/t/p/w500${m.poster_path}`,
+          cardImage: `https://image.tmdb.org/t/p/w500${m.poster_path}`,
+          durationLabel: 'Em Breve',
+          durationSeconds: 7200,
+        });
+      }
+      for (const tv of (upTv?.results || []).slice(0, 10)) {
+        if (!tv.poster_path) continue;
+        items.push({
+          id: `upcoming-tv-${tv.id}`,
+          tmdbId: tv.id,
+          title: tv.name || tv.original_name || 'Nova Serie',
+          type: 'Series',
+          isSeries: true,
+          isComingSoon: true,
+          year: tv.first_air_date ? parseInt(tv.first_air_date.slice(0, 4), 10) : 2026,
+          releaseNote: tv.first_air_date ? `Novos episodios · ${tv.first_air_date.split('-').reverse().join('/')}` : 'Novos Episodios',
+          maturity: '14+',
+          rating: typeof tv.vote_average === 'number' && tv.vote_average > 0 ? Number(tv.vote_average.toFixed(1)) : 7.8,
+          quality: '4K HDR',
+          genres: ['Serie', 'Novos Episodios'],
+          synopsis: tv.overview || 'Novos episodios chegando semanalmente com legendas PT-BR.',
+          heroImage: tv.backdrop_path
+            ? `https://image.tmdb.org/t/p/w1280${tv.backdrop_path}`
+            : `https://image.tmdb.org/t/p/w500${tv.poster_path}`,
+          cardImage: `https://image.tmdb.org/t/p/w500${tv.poster_path}`,
+          durationLabel: 'Novos Eps',
+          durationSeconds: 2700,
+          seasonsCount: 1,
+        });
+      }
+      return res.status(200).json({ success: true, items });
+    }
+
+    // Mode upcoming: real upcoming movies & airing series from TMDB for Coming Soon (Em Breve)
+    if (mode === 'upcoming') {
+      const [upMovies, upTv] = await Promise.all([
+        fetchJson(`${TMDB_BASE}/movie/upcoming?api_key=${TMDB_KEY}&language=pt-BR&region=BR&page=1`),
+        fetchJson(`${TMDB_BASE}/tv/on_the_air?api_key=${TMDB_KEY}&language=pt-BR&page=1`),
+      ]);
+      const mapItem = (item, isTvItem) => ({
+        id: `tmdb-${isTvItem ? 'tv' : 'movie'}-${item.id}`,
+        tmdbId: item.id,
+        title: item.title || item.name || 'Estreia',
+        type: isTvItem ? 'Series' : 'Movies',
+        isSeries: isTvItem,
+        isComingSoon: true,
+        year: parseInt(String(item.release_date || item.first_air_date || '2026').slice(0, 4), 10) || 2026,
+        releaseNote: item.release_date || item.first_air_date || 'Em breve',
+        maturity: item.adult ? '18+' : '14+',
+        rating: typeof item.vote_average === 'number' && item.vote_average > 0 ? Number(item.vote_average.toFixed(1)) : 8.0,
+        quality: '4K HDR',
+        genres: isTvItem ? ['Serie', 'Estreia'] : ['Filme', 'Estreia'],
+        synopsis: item.overview || 'Estreia em breve no catalogo PLAY em Full HD.',
+        heroImage: item.backdrop_path
+          ? `https://image.tmdb.org/t/p/w1280${item.backdrop_path}`
+          : item.poster_path
+            ? `https://image.tmdb.org/t/p/w780${item.poster_path}`
+            : '',
+        cardImage: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : '',
+        durationLabel: isTvItem ? 'Nova Temporada' : 'Lancamento',
+        durationSeconds: isTvItem ? 2700 : 6600,
+      });
+
+      const items = [
+        ...((upMovies?.results || []).filter((m) => m.poster_path).slice(0, 12).map((m) => mapItem(m, false))),
+        ...((upTv?.results || []).filter((t) => t.poster_path).slice(0, 10).map((t) => mapItem(t, true))),
+      ];
+
+      return res.status(200).json({ success: true, items });
+    }
+
     // Mode detail: return real TMDB metadata, seasons, and episodes quickly
     if (mode === 'detail') {
       const details = await fetchTmdbDetails(tmdbId, isTv, season);

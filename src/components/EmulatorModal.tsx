@@ -453,9 +453,9 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
       aria-modal="true"
       aria-label={`Emulador: ${game.title}`}
     >
-      {/* 100% True Fullscreen Minimal Top-Left Corner Controls (Tiny Close + Minimize ONLY) */}
+      {/* 100% True Fullscreen Minimal Top-Left Corner Controls — MOBILE / PWA ONLY (Desktop uses Esc) */}
       <AnimatePresence>
-        {isFullscreen && (
+        {isFullscreen && isMobileOrPwa && (
           <motion.div
             variants={POPOVER_VARIANTS}
             initial="initial"
