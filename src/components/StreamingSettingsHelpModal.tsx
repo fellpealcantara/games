@@ -1,5 +1,12 @@
 import { HelpCircle, Keyboard, Settings, Smartphone, X } from 'lucide-react';
+import { motion } from 'motion/react';
 import type { StreamingSettings, SubtitleLang } from '../types/streaming';
+import {
+  MODAL_BACKDROP_VARIANTS,
+  MODAL_PANEL_VARIANTS,
+  SPRING_SNAPPY,
+  TAP_BUTTON,
+} from '../utils/motion';
 
 interface StreamingSettingsHelpModalProps {
   mode: 'settings' | 'help' | null;
@@ -19,14 +26,22 @@ export function StreamingSettingsHelpModal({
   if (!mode) return null;
 
   return (
-    <div
+    <motion.div
+      variants={MODAL_BACKDROP_VARIANTS}
+      initial="initial"
+      animate="animate"
+      exit="exit"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="stream-utility-title"
       onClick={onClose}
     >
-      <div
+      <motion.div
+        variants={MODAL_PANEL_VARIANTS}
+        initial="initial"
+        animate="animate"
+        exit="exit"
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-white/10 bg-[#141414] p-6 shadow-2xl store-scroll"
         onClick={(e) => e.stopPropagation()}
       >
@@ -62,9 +77,10 @@ export function StreamingSettingsHelpModal({
                   Inicia automaticamente o proximo episodio ao final da contagem regressiva.
                 </p>
               </div>
-              <button
+              <motion.button
                 type="button"
                 role="switch"
+                whileTap={TAP_BUTTON}
                 aria-checked={settings.autoplayNextEpisode}
                 aria-label="Alternar proximo episodio automatico"
                 onClick={() =>
@@ -73,16 +89,16 @@ export function StreamingSettingsHelpModal({
                     autoplayNextEpisode: !settings.autoplayNextEpisode,
                   })
                 }
-                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                  settings.autoplayNextEpisode ? 'bg-[#E5192B]' : 'bg-[#333333]'
+                className={`relative flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                  settings.autoplayNextEpisode ? 'justify-end bg-[#E5192B]' : 'justify-start bg-[#333333]'
                 }`}
               >
-                <span
-                  className={`block h-4.5 w-4.5 rounded-full bg-white transition-transform ${
-                    settings.autoplayNextEpisode ? 'translate-x-5.5' : 'translate-x-1'
-                  }`}
+                <motion.span
+                  layout
+                  transition={SPRING_SNAPPY}
+                  className="block h-5 w-5 rounded-full bg-white shadow"
                 />
-              </button>
+              </motion.button>
             </div>
 
             {/* Default Subtitles */}
@@ -146,9 +162,10 @@ export function StreamingSettingsHelpModal({
                       Modo PWA · Integracao API FilmBR
                     </span>
                   </div>
-                  <button
+                  <motion.button
                     type="button"
                     role="switch"
+                    whileTap={TAP_BUTTON}
                     aria-checked={Boolean(settings.pwaFilmbrEnabled)}
                     aria-label="Ativar endpoint FilmBR no PWA"
                     onClick={() =>
@@ -157,16 +174,16 @@ export function StreamingSettingsHelpModal({
                         pwaFilmbrEnabled: !settings.pwaFilmbrEnabled,
                       })
                     }
-                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                      settings.pwaFilmbrEnabled ? 'bg-[#E5192B]' : 'bg-[#333333]'
+                    className={`relative flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                      settings.pwaFilmbrEnabled ? 'justify-end bg-[#E5192B]' : 'justify-start bg-[#333333]'
                     }`}
                   >
-                    <span
-                      className={`block h-4.5 w-4.5 rounded-full bg-white transition-transform ${
-                        settings.pwaFilmbrEnabled ? 'translate-x-5.5' : 'translate-x-1'
-                      }`}
+                    <motion.span
+                      layout
+                      transition={SPRING_SNAPPY}
+                      className="block h-5 w-5 rounded-full bg-white shadow"
                     />
-                  </button>
+                  </motion.button>
                 </div>
 
                 <p className="text-[11px] leading-relaxed text-neutral-400">
@@ -263,7 +280,7 @@ export function StreamingSettingsHelpModal({
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

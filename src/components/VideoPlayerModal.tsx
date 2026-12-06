@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Hls from 'hls.js';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -7,6 +8,7 @@ import {
   Download,
   Gauge,
   HardDrive,
+  Languages,
   ListVideo,
   Loader2,
   Maximize2,
@@ -24,6 +26,13 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import {
+  DRAWER_RIGHT_VARIANTS,
+  MODAL_BACKDROP_VARIANTS,
+  POPOVER_VARIANTS,
+  SPRING_SNAPPY,
+  TAP_BUTTON,
+} from '../utils/motion';
 import type {
   Episode,
   StreamingSettings,
@@ -951,67 +960,151 @@ export function VideoPlayerModal({
   const activeEmbedMeta = activeEmbedUrl
     ? embedUrls.find((e) => e.url === activeEmbedUrl) ?? null
     : null;
+
+  // Dynamic server display name that updates automatically as you switch language or server
   const activeServerName = isOfflineMode
     ? 'Offline'
     : activeEmbedMeta
       ? activeEmbedMeta.dubbed
-        ? 'Dublado BR'
-        : activeEmbedMeta.name.replace(/^Servidor Alternativo \d+\s*/, '').replace(/[()]/g, '') || 'Alternativo'
-      : servers[activeServerIdx]?.name || 'HLS 1080p';
+        ? 'BR'
+        : activeEmbedMeta.name.replace(/^Servidor Alternativo \d+\s*/, '').replace(/[()]/g, '').trim() || 'Alt'
+      : servers[activeServerIdx]?.name || 'Nova';
+
+  // Active Idioma label synced directly inside the unified "Servidor | Idioma" button
+  type IdiomaPreset = 'dublado' | 'pt' | 'en' | 'es' | 'original';
+  const activeIdiomaPreset: IdiomaPreset =
+    activeEmbedMeta?.dubbed || (!activeEmbedUrl && hasPtAudioTrack)
+      ? 'dublado'
+      : subtitleLang === 'pt'
+        ? 'pt'
+        : subtitleLang === 'en'
+          ? 'en'
+          : subtitleLang === 'es'
+            ? 'es'
+            : 'original';
+
+  const activeIdiomaLabel =
+    activeIdiomaPreset === 'dublado'
+      ? 'Dublado PT-BR'
+      : activeIdiomaPreset === 'pt'
+        ? 'PT-BR (Leg)'
+        : activeIdiomaPreset === 'en'
+          ? 'English'
+          : activeIdiomaPreset === 'es'
+            ? 'Espanol'
+            : 'Original';
+
+  const activeIdiomaShort =
+    activeIdiomaPreset === 'dublado'
+      ? 'Dub PT'
+      : activeIdiomaPreset === 'pt'
+        ? 'PT-BR'
+        : activeIdiomaPreset === 'en'
+          ? 'EN'
+          : activeIdiomaPreset === 'es'
+            ? 'ES'
+            : 'Orig';
+
+  const handleSelectIdioma = (preset: IdiomaPreset) => {
+    if (preset === 'dublado') {
+      // Prefer a native PT-BR HLS track if available, otherwise switch cleanly to Servidor BR (Dublado)
+      const ptServerIdx = servers.findIndex((s) => /portug|pt-br|dublado/i.test(String(s.language || '')));
+      if (ptServerIdx >= 0) {
+        preferredServerRef.current = { kind: 'hls', name: servers[ptServerIdx].name };
+        setIsOfflineMode(false);
+        setActiveEmbedUrl(null);
+        setActiveServerIdx(ptServerIdx);
+        setActiveStreamUrl(servers[ptServerIdx].url);
+        setIsLoadingStream(true);
+      } else if (dubbedEmbed) {
+        preferredServerRef.current = { kind: 'embed', name: dubbedEmbed.name };
+        setIsOfflineMode(false);
+        setActiveEmbedUrl(dubbedEmbed.url);
+        setIsLoadingStream(false);
+        setStreamError(null);
+      }
+      setServerMenuOpen(false);
+      return;
+    }
+
+    // Legendado PT-BR / English / Espanol / Original -> automatically use best 1080p Native HLS server
+    const nextSub: SubtitleLang =
+      preset === 'pt' ? 'pt' : preset === 'en' ? 'en' : preset === 'es' ? 'es' : 'off';
+    setSubtitleLang(nextSub);
+
+    if (servers.length > 0 && (activeEmbedUrl || isOfflineMode)) {
+      preferredServerRef.current = { kind: 'hls', name: servers[0].name };
+      setIsOfflineMode(false);
+      setActiveEmbedUrl(null);
+      setActiveServerIdx(0);
+      setActiveStreamUrl(servers[0].url);
+      setIsLoadingStream(true);
+    }
+    setServerMenuOpen(false);
+  };
+
   const activeAudioSummary = isOfflineMode
     ? 'Filme Salvo Offline'
     : activeEmbedMeta
       ? activeEmbedMeta.audioLabel || 'Player Alternativo'
-      : hasPtAudioTrack
-        ? 'Audio PT-BR'
-        : remoteSubtitles.length > 0
-          ? 'Original + Legenda PT-BR'
-          : 'Audio Original';
+      : activeIdiomaLabel;
   const canDownloadThisMovie = Boolean(!isSeries && isMobileOrPwa && onStartMovieDownload);
   const isDownloadingThisMovie = Boolean(
     movieDownloadProgress && movieDownloadProgress.movieId === title.id && movieDownloadProgress.percent < 100
   );
 
   return (
-    <div
+    <motion.div
       ref={containerRef}
       data-testid="video-player-modal"
       role="dialog"
       aria-modal="true"
       aria-label={`Assistindo ${title.title}`}
+      variants={MODAL_BACKDROP_VARIANTS}
+      initial="initial"
+      animate="animate"
+      exit="exit"
       onMouseMove={resetControlsTimer}
       onTouchStart={resetControlsTimer}
       className="fixed inset-0 z-50 flex flex-col bg-black text-white select-none overflow-hidden"
     >
       {/* 100% True Fullscreen Minimal Top-Left Corner Controls (Tiny Close + Minimize) */}
-      {isFullscreen && (
-        <div
-          className="fixed top-2 left-2 z-50 flex items-center gap-1 rounded-full bg-black/55 p-1 backdrop-blur-md border border-white/15 shadow-lg"
-          style={{
-            top: 'max(0.5rem, env(safe-area-inset-top))',
-            left: 'max(0.5rem, env(safe-area-inset-left))',
-          }}
-        >
-          <button
-            type="button"
-            onClick={handleClosePlayer}
-            aria-label="Fechar player"
-            title="Fechar"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-[#E5192B] hover:text-white"
+      <AnimatePresence>
+        {isFullscreen && (
+          <motion.div
+            variants={POPOVER_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="fixed top-2 left-2 z-50 flex items-center gap-1 rounded-full bg-black/55 p-1 backdrop-blur-md border border-white/15 shadow-lg"
+            style={{
+              top: 'max(0.5rem, env(safe-area-inset-top))',
+              left: 'max(0.5rem, env(safe-area-inset-left))',
+            }}
           >
-            <X className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label="Sair da tela cheia"
-            title="Minimizar tela cheia"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-white/25 hover:text-white"
-          >
-            <Minimize2 className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
+            <motion.button
+              type="button"
+              whileTap={TAP_BUTTON}
+              onClick={handleClosePlayer}
+              aria-label="Fechar player"
+              title="Fechar"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-[#E5192B] hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </motion.button>
+            <motion.button
+              type="button"
+              whileTap={TAP_BUTTON}
+              onClick={toggleFullscreen}
+              aria-label="Sair da tela cheia"
+              title="Minimizar tela cheia"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-white/25 hover:text-white"
+            >
+              <Minimize2 className="h-3.5 w-3.5" />
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Standardized Top Bar (Hidden automatically in 100% Fullscreen so video occupies entire screen) */}
       {!isFullscreen && (
@@ -1112,229 +1205,270 @@ export function VideoPlayerModal({
               </button>
             )}
 
-            {/* Unified Audio, Quality & Server Switcher Menu — identical on EVERY server */}
+            {/* Unified "Servidor | Idioma" Button — Server name updates dynamically according to selected Idioma */}
             {(servers.length > 0 || embedUrls.length > 0 || hlsAudioTracks.length > 1 || hlsQualityLevels.length > 1) && (
               <div className="relative">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={TAP_BUTTON}
+                  data-testid="player-server-lang-btn"
                   onClick={() => {
                     setServerMenuOpen(!serverMenuOpen);
                     setSpeedMenuOpen(false);
                     setSubMenuOpen(false);
                     setEpisodesOpen(false);
                   }}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1C1C1C] px-3 sm:px-3.5 text-xs font-semibold text-neutral-200 transition-colors hover:bg-[#2A2A2A] hover:text-white"
+                  aria-label={`Servidor ${activeServerName} e Idioma ${activeIdiomaLabel}`}
+                  className={`inline-flex h-9 items-center gap-2 rounded-full border px-3 sm:px-3.5 text-xs font-semibold transition-colors ${
+                    serverMenuOpen
+                      ? 'border-[#E5192B]/60 bg-[#221416] text-white'
+                      : 'border-white/10 bg-[#1A1A1A] text-neutral-200 hover:border-white/20 hover:bg-[#242424] hover:text-white'
+                  }`}
                 >
-                  <Server className="h-3.5 w-3.5 text-[#FF2A3B]" />
-                  <span className="max-w-[92px] sm:max-w-[140px] truncate">{activeServerName}</span>
-                </button>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Server className="h-3.5 w-3.5 text-[#FF2A3B] shrink-0" />
+                    <span className="hidden md:inline text-neutral-400 font-medium">Servidor:</span>
+                    <motion.span
+                      key={activeServerName}
+                      initial={{ opacity: 0, y: -3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.16 }}
+                      className="font-bold text-white max-w-[72px] truncate"
+                    >
+                      {activeServerName}
+                    </motion.span>
+                  </span>
 
-                {serverMenuOpen && (
-                  <div className="absolute right-0 top-11 z-40 w-72 max-h-[75vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#141414] p-2 shadow-2xl store-scroll">
-                    {/* Quick Audio Mode Switch */}
-                    <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                      Modo de Audio Padrao
-                    </div>
-                    <div className="grid grid-cols-2 gap-1.5 px-1 pb-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (servers.length > 0) {
-                            preferredServerRef.current = { kind: 'hls', name: servers[0].name };
-                            setIsOfflineMode(false);
-                            setActiveEmbedUrl(null);
-                            setActiveServerIdx(0);
-                            setActiveStreamUrl(servers[0].url);
-                            setSubtitleLang('pt');
-                            setIsLoadingStream(true);
-                          }
-                          setServerMenuOpen(false);
-                        }}
-                        disabled={servers.length === 0}
-                        className={`rounded-lg px-2.5 py-2 text-[11px] font-bold text-center transition-colors ${
-                          !activeEmbedUrl
-                            ? 'bg-[#E5192B] text-white'
-                            : 'bg-[#1F1F1F] text-neutral-300 hover:bg-[#2A2A2A] disabled:opacity-40'
-                        }`}
-                      >
-                        Legendado PT-BR
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (dubbedEmbed) {
-                            preferredServerRef.current = { kind: 'embed', name: dubbedEmbed.name };
-                            setActiveEmbedUrl(dubbedEmbed.url);
-                            setIsLoadingStream(false);
-                            setStreamError(null);
-                          }
-                          setServerMenuOpen(false);
-                        }}
-                        disabled={!dubbedEmbed}
-                        className={`rounded-lg px-2.5 py-2 text-[11px] font-bold text-center transition-colors ${
-                          dubbedEmbed && activeEmbedUrl === dubbedEmbed.url
-                            ? 'bg-[#E5192B] text-white'
-                            : 'bg-[#1F1F1F] text-neutral-300 hover:bg-[#2A2A2A] disabled:opacity-40'
-                        }`}
-                      >
-                        Dublado PT-BR
-                      </button>
-                    </div>
+                  <span className="h-3.5 w-px bg-white/15 shrink-0" aria-hidden="true" />
 
-                    {/* Real HLS Audio Tracks (only shown when stream actually exposes multiple tracks) */}
-                    {!activeEmbedUrl && hlsAudioTracks.length > 1 && (
-                      <>
-                        <div className="mt-1 border-t border-white/10 px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                          Faixas de Audio do Stream
-                        </div>
-                        {hlsAudioTracks.map((tr) => (
-                          <button
-                            key={tr.id}
-                            type="button"
-                            onClick={() => {
-                              if (hlsRef.current) hlsRef.current.audioTrack = tr.id;
-                              setActiveHlsAudioTrack(tr.id);
-                              setServerMenuOpen(false);
-                            }}
-                            className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                              activeHlsAudioTrack === tr.id
-                                ? 'bg-[#E5192B] text-white'
-                                : 'text-neutral-300 hover:bg-[#222222]'
-                            }`}
-                          >
-                            <span>{tr.name}</span>
-                            {activeHlsAudioTrack === tr.id && <Check className="h-3.5 w-3.5" />}
-                          </button>
-                        ))}
-                      </>
-                    )}
+                  <span className="inline-flex items-center gap-1.5">
+                    <Languages className="h-3.5 w-3.5 text-[#FF2A3B] shrink-0" />
+                    <span className="hidden md:inline text-neutral-400 font-medium">Idioma:</span>
+                    <motion.span
+                      key={activeIdiomaLabel}
+                      initial={{ opacity: 0, y: -3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.16 }}
+                      className="font-bold text-[#FF2A3B] whitespace-nowrap"
+                    >
+                      <span className="hidden sm:inline">{activeIdiomaLabel}</span>
+                      <span className="sm:hidden">{activeIdiomaShort}</span>
+                    </motion.span>
+                  </span>
+                </motion.button>
 
-                    {/* Real HLS Video Quality Selector */}
-                    {!activeEmbedUrl && hlsQualityLevels.length > 1 && (
-                      <>
-                        <div className="mt-1 border-t border-white/10 px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                          Qualidade de Video
-                        </div>
-                        <div className="flex flex-wrap gap-1 px-1 pb-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (hlsRef.current) hlsRef.current.currentLevel = -1;
-                              setActiveHlsLevel(-1);
-                              setServerMenuOpen(false);
-                            }}
-                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                              activeHlsLevel === -1
-                                ? 'bg-[#E5192B] text-white'
-                                : 'bg-[#1F1F1F] text-neutral-300 hover:bg-[#2A2A2A]'
-                            }`}
-                          >
-                            Auto
-                          </button>
-                          {hlsQualityLevels.map((lvl) => (
-                            <button
-                              key={lvl.index}
+                <AnimatePresence>
+                  {serverMenuOpen && (
+                    <motion.div
+                      variants={POPOVER_VARIANTS}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      className="absolute right-0 top-11 z-40 w-80 max-w-[92vw] max-h-[75vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#141414]/98 p-2.5 shadow-2xl backdrop-blur-xl store-scroll"
+                    >
+                      {/* Unified Idioma Selector — automatically picks the matching server & updates button label */}
+                      <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                        Idioma (Ajusta o Servidor Automaticamente)
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 pb-2.5">
+                        {(
+                          [
+                            { id: 'dublado' as const, label: 'Dublado PT-BR', sub: 'Servidor BR', disabled: !dubbedEmbed && !hasPtAudioTrack },
+                            { id: 'pt' as const, label: 'Portugues (Leg)', sub: `Servidor ${servers[0]?.name || 'Nova'}`, disabled: servers.length === 0 },
+                            { id: 'en' as const, label: 'English', sub: `Servidor ${servers[0]?.name || 'Nova'}`, disabled: servers.length === 0 },
+                            { id: 'es' as const, label: 'Espanol', sub: `Servidor ${servers[0]?.name || 'Nova'}`, disabled: servers.length === 0 },
+                          ]
+                        ).map((opt) => {
+                          const isActive = activeIdiomaPreset === opt.id;
+                          return (
+                            <motion.button
+                              key={opt.id}
                               type="button"
+                              whileTap={TAP_BUTTON}
+                              disabled={opt.disabled}
+                              onClick={() => handleSelectIdioma(opt.id)}
+                              className={`relative rounded-xl px-2.5 py-2 text-left transition-colors ${
+                                isActive
+                                  ? 'text-white'
+                                  : 'bg-[#1E1E1E] text-neutral-300 hover:bg-[#282828] disabled:opacity-40'
+                              }`}
+                            >
+                              {isActive && (
+                                <motion.span
+                                  layoutId="player-idioma-pill"
+                                  transition={SPRING_SNAPPY}
+                                  className="absolute inset-0 rounded-xl bg-[#E5192B]"
+                                />
+                              )}
+                              <div className="relative z-10 text-[11.5px] font-bold leading-tight">{opt.label}</div>
+                              <div className={`relative z-10 mt-0.5 text-[10px] ${isActive ? 'text-white/80' : 'text-neutral-500'}`}>
+                                {opt.sub}
+                              </div>
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Real HLS Audio Tracks (only shown when stream exposes multiple audio tracks) */}
+                      {!activeEmbedUrl && hlsAudioTracks.length > 1 && (
+                        <>
+                          <div className="mt-1 border-t border-white/10 px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                            Faixas de Audio do Stream
+                          </div>
+                          {hlsAudioTracks.map((tr) => (
+                            <motion.button
+                              key={tr.id}
+                              type="button"
+                              whileTap={TAP_BUTTON}
                               onClick={() => {
-                                if (hlsRef.current) hlsRef.current.currentLevel = lvl.index;
-                                setActiveHlsLevel(lvl.index);
+                                if (hlsRef.current) hlsRef.current.audioTrack = tr.id;
+                                setActiveHlsAudioTrack(tr.id);
+                                setServerMenuOpen(false);
+                              }}
+                              className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                                activeHlsAudioTrack === tr.id
+                                  ? 'bg-[#E5192B] text-white'
+                                  : 'text-neutral-300 hover:bg-[#222222]'
+                              }`}
+                            >
+                              <span>{tr.name}</span>
+                              {activeHlsAudioTrack === tr.id && <Check className="h-3.5 w-3.5" />}
+                            </motion.button>
+                          ))}
+                        </>
+                      )}
+
+                      {/* Real HLS Video Quality Selector */}
+                      {!activeEmbedUrl && hlsQualityLevels.length > 1 && (
+                        <>
+                          <div className="mt-1 border-t border-white/10 px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                            Qualidade de Video
+                          </div>
+                          <div className="flex flex-wrap gap-1 px-1 pb-1.5">
+                            <motion.button
+                              type="button"
+                              whileTap={TAP_BUTTON}
+                              onClick={() => {
+                                if (hlsRef.current) hlsRef.current.currentLevel = -1;
+                                setActiveHlsLevel(-1);
                                 setServerMenuOpen(false);
                               }}
                               className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                                activeHlsLevel === lvl.index
+                                activeHlsLevel === -1
                                   ? 'bg-[#E5192B] text-white'
                                   : 'bg-[#1F1F1F] text-neutral-300 hover:bg-[#2A2A2A]'
                               }`}
                             >
-                              {lvl.height}p
-                            </button>
-                          ))}
-                        </div>
-                      </>
-                    )}
+                              Auto
+                            </motion.button>
+                            {hlsQualityLevels.map((lvl) => (
+                              <motion.button
+                                key={lvl.index}
+                                type="button"
+                                whileTap={TAP_BUTTON}
+                                onClick={() => {
+                                  if (hlsRef.current) hlsRef.current.currentLevel = lvl.index;
+                                  setActiveHlsLevel(lvl.index);
+                                  setServerMenuOpen(false);
+                                }}
+                                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                                  activeHlsLevel === lvl.index
+                                    ? 'bg-[#E5192B] text-white'
+                                    : 'bg-[#1F1F1F] text-neutral-300 hover:bg-[#2A2A2A]'
+                                }`}
+                              >
+                                {lvl.height}p
+                              </motion.button>
+                            ))}
+                          </div>
+                        </>
+                      )}
 
-                    {/* Native HLS Servers */}
-                    {servers.length > 0 && (
-                      <>
-                        <div className="mt-1 border-t border-white/10 px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                          Player Nativo Full HD (Padrao)
-                        </div>
-                        {servers.map((srv, idx) => {
-                          const isCurrent = !isOfflineMode && !activeEmbedUrl && activeServerIdx === idx;
-                          return (
-                            <button
-                              key={`${srv.name}-${idx}`}
-                              type="button"
-                              onClick={() => {
-                                preferredServerRef.current = { kind: 'hls', name: srv.name };
-                                setIsOfflineMode(false);
-                                setActiveEmbedUrl(null);
-                                setActiveServerIdx(idx);
-                                setActiveStreamUrl(srv.url);
-                                setIsLoadingStream(true);
-                                setServerMenuOpen(false);
-                              }}
-                              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold ${
-                                isCurrent
-                                  ? 'bg-[#E5192B] text-white'
-                                  : 'text-neutral-300 hover:bg-[#222222]'
-                              }`}
-                            >
-                              <div className="min-w-0">
-                                <div>{srv.name}</div>
-                                <div className={`text-[10px] ${isCurrent ? 'text-white/80' : 'text-neutral-500'}`}>
-                                  {srv.language} · Legenda PT-BR
-                                </div>
-                              </div>
-                              {isCurrent && <Check className="h-3.5 w-3.5 shrink-0" />}
-                            </button>
-                          );
-                        })}
-                      </>
-                    )}
-
-                    {/* Alternative / Dubbed Embed Servers */}
-                    {embedUrls.length > 0 && (
-                      <>
-                        <div className="mt-1.5 border-t border-white/10 px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                          Servidores Alternativos / Dublado
-                        </div>
-                        {embedUrls.map((emb) => {
-                          const isCurrent = activeEmbedUrl === emb.url;
-                          return (
-                            <button
-                              key={emb.url}
-                              type="button"
-                              onClick={() => {
-                                preferredServerRef.current = { kind: 'embed', name: emb.name };
-                                setIsOfflineMode(false);
-                                setActiveEmbedUrl(emb.url);
-                                setIsLoadingStream(false);
-                                setStreamError(null);
-                                setServerMenuOpen(false);
-                              }}
-                              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold ${
-                                isCurrent
-                                  ? 'bg-[#E5192B] text-white'
-                                  : 'text-neutral-300 hover:bg-[#222222]'
-                              }`}
-                            >
-                              <div className="min-w-0">
-                                <div className="truncate">{emb.name}</div>
-                                {emb.audioLabel && (
+                      {/* Manual Server List — Native HLS Full HD */}
+                      {servers.length > 0 && (
+                        <>
+                          <div className="mt-1 border-t border-white/10 px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                            Servidores Nativos Full HD
+                          </div>
+                          {servers.map((srv, idx) => {
+                            const isCurrent = !isOfflineMode && !activeEmbedUrl && activeServerIdx === idx;
+                            return (
+                              <motion.button
+                                key={`${srv.name}-${idx}`}
+                                type="button"
+                                whileTap={TAP_BUTTON}
+                                onClick={() => {
+                                  preferredServerRef.current = { kind: 'hls', name: srv.name };
+                                  setIsOfflineMode(false);
+                                  setActiveEmbedUrl(null);
+                                  setActiveServerIdx(idx);
+                                  setActiveStreamUrl(srv.url);
+                                  setIsLoadingStream(true);
+                                  setServerMenuOpen(false);
+                                }}
+                                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold ${
+                                  isCurrent
+                                    ? 'bg-[#E5192B] text-white'
+                                    : 'text-neutral-300 hover:bg-[#222222]'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <div>Servidor {srv.name}</div>
                                   <div className={`text-[10px] ${isCurrent ? 'text-white/80' : 'text-neutral-500'}`}>
-                                    {emb.audioLabel}
+                                    {srv.language} · Legenda PT-BR / EN / ES
                                   </div>
-                                )}
-                              </div>
-                              {isCurrent && <Check className="h-3.5 w-3.5 shrink-0" />}
-                            </button>
-                          );
-                        })}
-                      </>
-                    )}
-                  </div>
-                )}
+                                </div>
+                                {isCurrent && <Check className="h-3.5 w-3.5 shrink-0" />}
+                              </motion.button>
+                            );
+                          })}
+                        </>
+                      )}
+
+                      {/* Alternative / Dubbed Embed Servers */}
+                      {embedUrls.length > 0 && (
+                        <>
+                          <div className="mt-1.5 border-t border-white/10 px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                            Servidores Alternativos / Dublado
+                          </div>
+                          {embedUrls.map((emb) => {
+                            const isCurrent = activeEmbedUrl === emb.url;
+                            return (
+                              <motion.button
+                                key={emb.url}
+                                type="button"
+                                whileTap={TAP_BUTTON}
+                                onClick={() => {
+                                  preferredServerRef.current = { kind: 'embed', name: emb.name };
+                                  setIsOfflineMode(false);
+                                  setActiveEmbedUrl(emb.url);
+                                  setIsLoadingStream(false);
+                                  setStreamError(null);
+                                  setServerMenuOpen(false);
+                                }}
+                                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold ${
+                                  isCurrent
+                                    ? 'bg-[#E5192B] text-white'
+                                    : 'text-neutral-300 hover:bg-[#222222]'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <div className="truncate">{emb.name}</div>
+                                  {emb.audioLabel && (
+                                    <div className={`text-[10px] ${isCurrent ? 'text-white/80' : 'text-neutral-500'}`}>
+                                      {emb.audioLabel}
+                                    </div>
+                                  )}
+                                </div>
+                                {isCurrent && <Check className="h-3.5 w-3.5 shrink-0" />}
+                              </motion.button>
+                            );
+                          })}
+                        </>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             )}
 
@@ -1657,8 +1791,9 @@ export function VideoPlayerModal({
             <div className="flex items-center gap-2">
               {/* Speed menu */}
               <div className="relative">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={TAP_BUTTON}
                   onClick={() => {
                     setSpeedMenuOpen(!speedMenuOpen);
                     setSubMenuOpen(false);
@@ -1669,80 +1804,98 @@ export function VideoPlayerModal({
                 >
                   <Gauge className="h-3.5 w-3.5" />
                   <span>{playbackRate}x</span>
-                </button>
-                {speedMenuOpen && (
-                  <div className="absolute right-0 bottom-10 z-30 w-24 rounded-xl border border-white/10 bg-[#161616] p-1.5 shadow-xl">
-                    {SPEED_OPTIONS.map((rate) => (
-                      <button
-                        key={rate}
-                        type="button"
-                        onClick={() => {
-                          setPlaybackRate(rate);
-                          setSpeedMenuOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
-                          playbackRate === rate
-                            ? 'bg-[#E5192B] text-white'
-                            : 'text-neutral-300 hover:bg-[#222222]'
-                        }`}
-                      >
-                        <span>{rate}x</span>
-                        {playbackRate === rate && <Check className="h-3 w-3" />}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                </motion.button>
+                <AnimatePresence>
+                  {speedMenuOpen && (
+                    <motion.div
+                      variants={POPOVER_VARIANTS}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      className="absolute right-0 bottom-10 z-30 w-24 rounded-xl border border-white/10 bg-[#161616] p-1.5 shadow-xl"
+                    >
+                      {SPEED_OPTIONS.map((rate) => (
+                        <button
+                          key={rate}
+                          type="button"
+                          onClick={() => {
+                            setPlaybackRate(rate);
+                            setSpeedMenuOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                            playbackRate === rate
+                              ? 'bg-[#E5192B] text-white'
+                              : 'text-neutral-300 hover:bg-[#222222]'
+                          }`}
+                        >
+                          <span>{rate}x</span>
+                          {playbackRate === rate && <Check className="h-3 w-3" />}
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
-              {/* Subtitles menu */}
+              {/* Subtitles menu — clearly labeled "Legenda" so it's never confused with Audio */}
               <div className="relative">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={TAP_BUTTON}
                   onClick={() => {
                     setSubMenuOpen(!subMenuOpen);
                     setSpeedMenuOpen(false);
                     setServerMenuOpen(false);
                   }}
                   aria-label="Legendas"
-                  className={`flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-semibold transition-colors ${
+                  className={`flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-colors ${
                     subtitleLang !== 'off'
                       ? 'bg-[#E5192B]/20 text-[#FF2A3B]'
                       : 'text-neutral-300 hover:bg-[#202020] hover:text-white'
                   }`}
                 >
                   <Subtitles className="h-3.5 w-3.5" />
-                  <span className="uppercase">{subtitleLang}</span>
-                </button>
-                {subMenuOpen && (
-                  <div className="absolute right-0 bottom-10 z-30 w-36 rounded-xl border border-white/10 bg-[#161616] p-1.5 shadow-xl">
-                    {(['pt', 'en', 'es', 'off'] as const).map((lang) => (
-                      <button
-                        key={lang}
-                        type="button"
-                        onClick={() => {
-                          setSubtitleLang(lang);
-                          setSubMenuOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
-                          subtitleLang === lang
-                            ? 'bg-[#E5192B] text-white'
-                            : 'text-neutral-300 hover:bg-[#222222]'
-                        }`}
-                      >
-                        <span>
-                          {lang === 'pt'
-                            ? 'Portugues (BR)'
-                            : lang === 'en'
-                              ? 'English'
-                              : lang === 'es'
-                                ? 'Espanol'
-                                : 'Desativado'}
-                        </span>
-                        {subtitleLang === lang && <Check className="h-3 w-3" />}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                  <span className="hidden sm:inline">Legenda:</span>
+                  <span className="uppercase">{subtitleLang === 'off' ? 'Off' : subtitleLang}</span>
+                </motion.button>
+                <AnimatePresence>
+                  {subMenuOpen && (
+                    <motion.div
+                      variants={POPOVER_VARIANTS}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      className="absolute right-0 bottom-10 z-30 w-40 rounded-xl border border-white/10 bg-[#161616] p-1.5 shadow-xl"
+                    >
+                      {(['pt', 'en', 'es', 'off'] as const).map((lang) => (
+                        <button
+                          key={lang}
+                          type="button"
+                          onClick={() => {
+                            setSubtitleLang(lang);
+                            setSubMenuOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                            subtitleLang === lang
+                              ? 'bg-[#E5192B] text-white'
+                              : 'text-neutral-300 hover:bg-[#222222]'
+                          }`}
+                        >
+                          <span>
+                            {lang === 'pt'
+                              ? 'Portugues (BR)'
+                              : lang === 'en'
+                                ? 'English'
+                                : lang === 'es'
+                                  ? 'Espanol'
+                                  : 'Desativado'}
+                          </span>
+                          {subtitleLang === lang && <Check className="h-3 w-3" />}
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Picture-in-Picture */}
@@ -1867,84 +2020,104 @@ export function VideoPlayerModal({
         </footer>
       )}
 
-      {/* Side / Mobile Full-Width Episodes Drawer — works identically on EVERY server */}
-      {episodesOpen && isSeries && (
-        <aside
-          role="dialog"
-          aria-label="Episodios da serie"
-          className="absolute right-0 top-14 bottom-12 z-40 w-full sm:w-96 border-l border-white/10 bg-[#101010]/98 p-4 shadow-2xl overflow-y-auto store-scroll"
-        >
-          <div className="flex items-center justify-between pb-3 border-b border-white/10">
-            <h3 className="text-sm font-bold text-white">Episodios disponiveis</h3>
-            <button
-              type="button"
-              onClick={() => setEpisodesOpen(false)}
-              className="h-7 w-7 flex items-center justify-center rounded-full text-neutral-400 hover:bg-[#222222] hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {seasons.length > 0 && (
-            <div className="flex gap-2 py-3 overflow-x-auto">
-              {seasons.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setDrawerSeason(s)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-bold shrink-0 transition-colors ${
-                    drawerSeason === s
-                      ? 'bg-[#E5192B] text-white'
-                      : 'bg-[#1C1C1C] text-neutral-400 hover:bg-[#282828] hover:text-white'
-                  }`}
-                >
-                  Temporada {s}
-                </button>
-              ))}
+      {/* Side / Mobile Full-Width Episodes Drawer — Smooth Framer slide-in on EVERY server */}
+      <AnimatePresence>
+        {episodesOpen && isSeries && (
+          <motion.aside
+            role="dialog"
+            aria-label="Episodios da serie"
+            variants={DRAWER_RIGHT_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="absolute right-0 top-14 bottom-12 z-40 w-full sm:w-96 border-l border-white/10 bg-[#101010]/98 p-4 shadow-2xl overflow-y-auto store-scroll"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <h3 className="text-sm font-bold text-white">Episodios disponiveis</h3>
+              <motion.button
+                type="button"
+                whileTap={TAP_BUTTON}
+                onClick={() => setEpisodesOpen(false)}
+                className="h-7 w-7 flex items-center justify-center rounded-full text-neutral-400 hover:bg-[#222222] hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </motion.button>
             </div>
-          )}
 
-          <div className="mt-2 space-y-2">
-            {drawerEpisodes.map((ep) => {
-              const isSelected = activeEpisode?.id === ep.id;
-              return (
-                <button
-                  key={ep.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectEpisode(ep.id);
-                    setEpisodesOpen(false);
-                  }}
-                  className={`flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors ${
-                    isSelected
-                      ? 'bg-[#E5192B]/20 border border-[#E5192B]/60 text-white'
-                      : 'bg-[#181818] hover:bg-[#222222] text-neutral-200'
-                  }`}
-                >
-                  <span className="w-5 text-center text-xs font-bold text-neutral-400">
-                    {ep.number}
-                  </span>
-                  <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-black">
-                    <img
-                      src={resolveMediaImageUrl(ep.thumbnail || title.cardImage)}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                      <Play className="h-3.5 w-3.5 fill-white" />
+            {seasons.length > 0 && (
+              <div className="flex gap-2 py-3 overflow-x-auto">
+                {seasons.map((s) => {
+                  const active = drawerSeason === s;
+                  return (
+                    <motion.button
+                      key={s}
+                      type="button"
+                      whileTap={TAP_BUTTON}
+                      onClick={() => setDrawerSeason(s)}
+                      className={`relative rounded-lg px-3 py-1.5 text-xs font-bold shrink-0 transition-colors ${
+                        active ? 'text-white' : 'bg-[#1C1C1C] text-neutral-400 hover:bg-[#282828] hover:text-white'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="drawer-season-pill"
+                          transition={SPRING_SNAPPY}
+                          className="absolute inset-0 rounded-lg bg-[#E5192B]"
+                        />
+                      )}
+                      <span className="relative z-10">Temporada {s}</span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="mt-2 space-y-2">
+              {drawerEpisodes.map((ep) => {
+                const isSelected = activeEpisode?.id === ep.id;
+                return (
+                  <motion.button
+                    key={ep.id}
+                    type="button"
+                    whileHover={{ x: 2 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                      onSelectEpisode(ep.id);
+                      setEpisodesOpen(false);
+                    }}
+                    className={`flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors ${
+                      isSelected
+                        ? 'bg-[#E5192B]/20 border border-[#E5192B]/60 text-white'
+                        : 'bg-[#181818] hover:bg-[#222222] text-neutral-200'
+                    }`}
+                  >
+                    <span className="w-5 text-center text-xs font-bold text-neutral-400">
+                      {ep.number}
+                    </span>
+                    <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-black">
+                      <img
+                        src={resolveMediaImageUrl(ep.thumbnail || title.cardImage)}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                        <Play className="h-3.5 w-3.5 fill-white" />
+                      </div>
                     </div>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold text-white">{ep.title}</p>
-                    <span className="text-[11px] text-neutral-400">{ep.durationLabel}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </aside>
-      )}
-    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-bold text-white">{ep.title}</p>
+                      <span className="text-[11px] text-neutral-400">{ep.durationLabel}</span>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }

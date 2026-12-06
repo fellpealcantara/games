@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { SCREEN_VARIANTS } from './utils/motion';
 import {
   GAMES_CATALOG,
   HERO_FEATURED_IDS,
@@ -43,20 +45,38 @@ import { GameCard } from './components/GameCard';
 import { CategoriesView } from './components/CategoriesView';
 import { LibraryView } from './components/LibraryView';
 import { GameDetailModal } from './components/GameDetailModal';
-import { TrailerModal } from './components/TrailerModal';
-import { CartDrawer } from './components/CartDrawer';
-import { WishlistDrawer } from './components/WishlistDrawer';
-import { ProfileModal } from './components/ProfileModal';
-import { EmulatorModal } from './components/EmulatorModal';
-import { AuthModal } from './components/AuthModal';
-import { AiProfileModal } from './components/AiProfileModal';
 import { StreamingTopBar } from './components/StreamingTopBar';
 import { StreamingHomeView } from './components/StreamingHomeView';
 import { StreamingDetailModal } from './components/StreamingDetailModal';
-import { VideoPlayerModal } from './components/VideoPlayerModal';
 import { StreamingSettingsHelpModal } from './components/StreamingSettingsHelpModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
+
+// Lazy-loaded heavy modals & engines (keeps initial load ultra-fast on desktop & mobile PWA)
+const VideoPlayerModal = lazy(() =>
+  import('./components/VideoPlayerModal').then((m) => ({ default: m.VideoPlayerModal }))
+);
+const EmulatorModal = lazy(() =>
+  import('./components/EmulatorModal').then((m) => ({ default: m.EmulatorModal }))
+);
+const TrailerModal = lazy(() =>
+  import('./components/TrailerModal').then((m) => ({ default: m.TrailerModal }))
+);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
+);
+const WishlistDrawer = lazy(() =>
+  import('./components/WishlistDrawer').then((m) => ({ default: m.WishlistDrawer }))
+);
+const ProfileModal = lazy(() =>
+  import('./components/ProfileModal').then((m) => ({ default: m.ProfileModal }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const AiProfileModal = lazy(() =>
+  import('./components/AiProfileModal').then((m) => ({ default: m.AiProfileModal }))
+);
 import { usePwaMobile } from './hooks/usePwaMobile';
 import {
   deleteOfflineMovie,
@@ -815,30 +835,40 @@ export default function App() {
 
               <main className="mt-4 sm:mt-5 flex-1 overflow-y-auto pr-1 pb-20 md:pb-2 store-scroll">
                 <PwaInstallBanner pwa={pwa} />
-                <StreamingHomeView
-                  allTitles={streamingCatalog}
-                  filteredTitles={filteredStreamingTitles}
-                  navSection={streamingNav}
-                  typeFilter={streamingTypeFilter}
-                  searchQuery={streamingSearch}
-                  watchProgress={watchProgress}
-                  myListIds={myListIds}
-                  likedIds={likedIds}
-                  isSearching={isSearchingStreaming}
-                  suspendPreview={Boolean(activePlayer || selectedStreamTitle)}
-                  isMobileOrPwa={pwa.isMobileOrPwa}
-                  offlineMovies={offlineMovies}
-                  movieDownloadProgress={movieDownloadProgress}
-                  onPlayTitle={handlePlayStreamingTitle}
-                  onSelectTitle={(title) => setSelectedStreamTitle(title)}
-                  onToggleMyList={handleToggleMyList}
-                  onToggleLike={handleToggleLike}
-                  onResetFilters={handleResetStreamingFilters}
-                  onSearchChange={setStreamingSearch}
-                  onPlayOfflineMovie={handlePlayOfflineMovie}
-                  onDeleteOfflineMovie={handleDeleteOfflineMovie}
-                  onCancelMovieDownload={handleCancelMovieDownload}
-                />
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`streaming-${streamingNav}-${streamingTypeFilter}`}
+                    variants={SCREEN_VARIANTS}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                  >
+                    <StreamingHomeView
+                      allTitles={streamingCatalog}
+                      filteredTitles={filteredStreamingTitles}
+                      navSection={streamingNav}
+                      typeFilter={streamingTypeFilter}
+                      searchQuery={streamingSearch}
+                      watchProgress={watchProgress}
+                      myListIds={myListIds}
+                      likedIds={likedIds}
+                      isSearching={isSearchingStreaming}
+                      suspendPreview={Boolean(activePlayer || selectedStreamTitle)}
+                      isMobileOrPwa={pwa.isMobileOrPwa}
+                      offlineMovies={offlineMovies}
+                      movieDownloadProgress={movieDownloadProgress}
+                      onPlayTitle={handlePlayStreamingTitle}
+                      onSelectTitle={(title) => setSelectedStreamTitle(title)}
+                      onToggleMyList={handleToggleMyList}
+                      onToggleLike={handleToggleLike}
+                      onResetFilters={handleResetStreamingFilters}
+                      onSearchChange={setStreamingSearch}
+                      onPlayOfflineMovie={handlePlayOfflineMovie}
+                      onDeleteOfflineMovie={handleDeleteOfflineMovie}
+                      onCancelMovieDownload={handleCancelMovieDownload}
+                    />
+                  </motion.div>
+                </AnimatePresence>
               </main>
             </>
           ) : (
@@ -865,7 +895,15 @@ export default function App() {
 
               <main className="mt-4 sm:mt-5 flex-1 overflow-y-auto pr-1 pb-20 md:pb-2 store-scroll">
                 <PwaInstallBanner pwa={pwa} />
-                {activeNav === 'library' ? (
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`games-${activeNav}`}
+                    variants={SCREEN_VARIANTS}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                  >
+                    {activeNav === 'library' ? (
                   <LibraryView
                     libraryGames={libraryGames}
                     fastLaunchIds={fastLaunchIds}
@@ -1062,183 +1100,220 @@ export default function App() {
                     </section>
                   </div>
                 )}
+                  </motion.div>
+                </AnimatePresence>
               </main>
             </>
           )}
         </div>
       </div>
 
-      {/* Games Modals & Drawers */}
-      <GameDetailModal
-        game={selectedGame}
-        isOwned={selectedGame ? libraryIds.includes(selectedGame.id) : false}
-        isInCart={selectedGame ? cartIds.includes(selectedGame.id) : false}
-        isWishlisted={selectedGame ? wishlistIds.includes(selectedGame.id) : false}
-        isDownloading={selectedDownload?.status === 'downloading'}
-        onClose={() => setSelectedGame(null)}
-        onToggleCart={handleToggleCart}
-        onToggleWishlist={handleToggleWishlist}
-        onPlayGame={(game) => {
-          setSelectedGame(null);
-          setLaunchingGame(game);
-        }}
-        onStartDownload={handleStartDownload}
-        onWatchTrailer={(game) => {
-          setSelectedGame(null);
-          setTrailerGame(game);
-        }}
-      />
+      {/* Games & Streaming Modals with Framer Motion AnimatePresence + Lazy Code Splitting */}
+      <AnimatePresence>
+        {selectedGame && (
+          <GameDetailModal
+            key={`game-detail-${selectedGame.id}`}
+            game={selectedGame}
+            isOwned={libraryIds.includes(selectedGame.id)}
+            isInCart={cartIds.includes(selectedGame.id)}
+            isWishlisted={wishlistIds.includes(selectedGame.id)}
+            isDownloading={selectedDownload?.status === 'downloading'}
+            onClose={() => setSelectedGame(null)}
+            onToggleCart={handleToggleCart}
+            onToggleWishlist={handleToggleWishlist}
+            onPlayGame={(game) => {
+              setSelectedGame(null);
+              setLaunchingGame(game);
+            }}
+            onStartDownload={handleStartDownload}
+            onWatchTrailer={(game) => {
+              setSelectedGame(null);
+              setTrailerGame(game);
+            }}
+          />
+        )}
+      </AnimatePresence>
 
-      <TrailerModal
-        game={trailerGame}
-        isInCart={trailerGame ? cartIds.includes(trailerGame.id) : false}
-        isOwned={trailerGame ? libraryIds.includes(trailerGame.id) : false}
-        onClose={() => setTrailerGame(null)}
-        onPrimaryAction={handleHeroPrimaryAction}
-      />
+      <Suspense fallback={null}>
+        {trailerGame && (
+          <TrailerModal
+            game={trailerGame}
+            isInCart={cartIds.includes(trailerGame.id)}
+            isOwned={libraryIds.includes(trailerGame.id)}
+            onClose={() => setTrailerGame(null)}
+            onPrimaryAction={handleHeroPrimaryAction}
+          />
+        )}
 
-      <CartDrawer
-        open={cartOpen}
-        cartIds={cartIds}
-        games={GAMES_CATALOG}
-        onClose={() => setCartOpen(false)}
-        onRemoveItem={handleToggleCart}
-        onCheckout={handleCheckout}
-        onGoToLibrary={() => handleSelectNav('library')}
-      />
+        {cartOpen && (
+          <CartDrawer
+            open={cartOpen}
+            cartIds={cartIds}
+            games={GAMES_CATALOG}
+            onClose={() => setCartOpen(false)}
+            onRemoveItem={handleToggleCart}
+            onCheckout={handleCheckout}
+            onGoToLibrary={() => handleSelectNav('library')}
+          />
+        )}
 
-      <WishlistDrawer
-        open={wishlistOpen}
-        wishlistIds={wishlistIds}
-        cartIds={cartIds}
-        libraryIds={libraryIds}
-        games={GAMES_CATALOG}
-        onClose={() => setWishlistOpen(false)}
-        onRemoveWishlist={handleToggleWishlist}
-        onAddToCart={handleToggleCart}
-        onSelectGame={(game) => setSelectedGame(game)}
-      />
+        {wishlistOpen && (
+          <WishlistDrawer
+            open={wishlistOpen}
+            wishlistIds={wishlistIds}
+            cartIds={cartIds}
+            libraryIds={libraryIds}
+            games={GAMES_CATALOG}
+            onClose={() => setWishlistOpen(false)}
+            onRemoveWishlist={handleToggleWishlist}
+            onAddToCart={handleToggleCart}
+            onSelectGame={(game) => setSelectedGame(game)}
+          />
+        )}
 
-      <ProfileModal
-        open={profileOpen}
-        profile={profile}
-        ownedCount={libraryIds.length}
-        wishlistCount={wishlistIds.length}
-        onClose={() => setProfileOpen(false)}
-        onSaveProfile={(updates) =>
-          setProfile((prev) => ({
-            ...prev,
-            username: updates.username,
-            statusText: updates.statusText,
-          }))
-        }
-      />
+        {profileOpen && (
+          <ProfileModal
+            open={profileOpen}
+            profile={profile}
+            ownedCount={libraryIds.length}
+            wishlistCount={wishlistIds.length}
+            onClose={() => setProfileOpen(false)}
+            onSaveProfile={(updates) =>
+              setProfile((prev) => ({
+                ...prev,
+                username: updates.username,
+                statusText: updates.statusText,
+              }))
+            }
+          />
+        )}
 
-      <AuthModal
-        open={authOpen}
-        onClose={() => setAuthOpen(false)}
-        onLoginSuccess={(u) => {
-          setProfile((prev) => ({
-            ...prev,
-            email: u.email,
-            username: u.username,
-            statusText: u.statusText,
-          }));
-          if (Array.isArray(u.streamingListIds) && u.streamingListIds.length > 0) {
-            setMyListIds(u.streamingListIds);
-          }
-          if (Array.isArray(u.streamingLikedIds) && u.streamingLikedIds.length > 0) {
-            setLikedIds(u.streamingLikedIds);
-          }
-        }}
-      />
+        {authOpen && (
+          <AuthModal
+            open={authOpen}
+            onClose={() => setAuthOpen(false)}
+            onLoginSuccess={(u) => {
+              setProfile((prev) => ({
+                ...prev,
+                email: u.email,
+                username: u.username,
+                statusText: u.statusText,
+              }));
+              if (Array.isArray(u.streamingListIds) && u.streamingListIds.length > 0) {
+                setMyListIds(u.streamingListIds);
+              }
+              if (Array.isArray(u.streamingLikedIds) && u.streamingLikedIds.length > 0) {
+                setLikedIds(u.streamingLikedIds);
+              }
+            }}
+          />
+        )}
 
-      <AiProfileModal
-        open={aiProfileOpen}
-        profile={profile}
-        catalog={streamingCatalog}
-        watchProgress={watchProgress}
-        myListIds={myListIds}
-        ownedCount={libraryIds.length}
-        onClose={() => setAiProfileOpen(false)}
-        onOpenLogin={() => setAuthOpen(true)}
-        onSaveProfile={(updates) =>
-          setProfile((prev) => ({
-            ...prev,
-            username: updates.username,
-            statusText: updates.statusText,
-          }))
-        }
-        onLogout={() => {
-          localStorage.removeItem('play_auth_user_v1');
-          setProfile(INITIAL_USER_PROFILE);
-          setAiProfileOpen(false);
-          setAuthOpen(true);
-        }}
-      />
+        {aiProfileOpen && (
+          <AiProfileModal
+            open={aiProfileOpen}
+            profile={profile}
+            catalog={streamingCatalog}
+            watchProgress={watchProgress}
+            myListIds={myListIds}
+            ownedCount={libraryIds.length}
+            onClose={() => setAiProfileOpen(false)}
+            onOpenLogin={() => setAuthOpen(true)}
+            onSaveProfile={(updates) =>
+              setProfile((prev) => ({
+                ...prev,
+                username: updates.username,
+                statusText: updates.statusText,
+              }))
+            }
+            onLogout={() => {
+              localStorage.removeItem('play_auth_user_v1');
+              setProfile(INITIAL_USER_PROFILE);
+              setAiProfileOpen(false);
+              setAuthOpen(true);
+            }}
+          />
+        )}
 
-      <EmulatorModal
-        game={launchingGame}
-        onClose={() => setLaunchingGame(null)}
-      />
+        <AnimatePresence>
+          {launchingGame && (
+            <EmulatorModal
+              key={`emu-${launchingGame.id}`}
+              game={launchingGame}
+              onClose={() => setLaunchingGame(null)}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
 
-      {/* Streaming Modals & Video Player */}
-      <StreamingDetailModal
-        title={selectedStreamTitle}
-        progress={selectedStreamProgress}
-        isInMyList={selectedStreamTitle ? myListIds.includes(selectedStreamTitle.id) : false}
-        isLiked={selectedStreamTitle ? likedIds.includes(selectedStreamTitle.id) : false}
-        isDownloaded={
-          selectedStreamTitle ? offlineMovies.some((m) => m.id === selectedStreamTitle.id) : false
-        }
-        downloadedSizeBytes={
-          selectedStreamTitle
-            ? (offlineMovies.find((m) => m.id === selectedStreamTitle.id)?.sizeBytes ?? 0)
-            : 0
-        }
-        movieDownloadProgress={movieDownloadProgress}
-        isMobileOrPwa={pwa.isMobileOrPwa}
-        onClose={() => setSelectedStreamTitle(null)}
-        onPlay={handlePlayStreamingTitle}
-        onToggleMyList={handleToggleMyList}
-        onToggleLike={handleToggleLike}
-        onStartMovieDownload={handleStartMovieDownload}
-        onCancelMovieDownload={handleCancelMovieDownload}
-        onDeleteOfflineMovie={handleDeleteOfflineMovie}
-        relatedTitles={
-          selectedStreamTitle && !selectedStreamTitle.isSeries
-            ? streamingCatalog.filter(
-                (t) => !t.isSeries && t.id !== selectedStreamTitle.id
-              ).slice(0, 8)
-            : []
-        }
-        onSelectRelatedTitle={(rel) => setSelectedStreamTitle(rel)}
-      />
+      {/* Streaming Detail & Settings Modals */}
+      <AnimatePresence>
+        {selectedStreamTitle && (
+          <StreamingDetailModal
+            key={`stream-detail-${selectedStreamTitle.id}`}
+            title={selectedStreamTitle}
+            progress={selectedStreamProgress}
+            isInMyList={myListIds.includes(selectedStreamTitle.id)}
+            isLiked={likedIds.includes(selectedStreamTitle.id)}
+            isDownloaded={offlineMovies.some((m) => m.id === selectedStreamTitle.id)}
+            downloadedSizeBytes={
+              offlineMovies.find((m) => m.id === selectedStreamTitle.id)?.sizeBytes ?? 0
+            }
+            movieDownloadProgress={movieDownloadProgress}
+            isMobileOrPwa={pwa.isMobileOrPwa}
+            onClose={() => setSelectedStreamTitle(null)}
+            onPlay={handlePlayStreamingTitle}
+            onToggleMyList={handleToggleMyList}
+            onToggleLike={handleToggleLike}
+            onStartMovieDownload={handleStartMovieDownload}
+            onCancelMovieDownload={handleCancelMovieDownload}
+            onDeleteOfflineMovie={handleDeleteOfflineMovie}
+            relatedTitles={
+              !selectedStreamTitle.isSeries
+                ? streamingCatalog
+                    .filter((t) => !t.isSeries && t.id !== selectedStreamTitle.id)
+                    .slice(0, 8)
+                : []
+            }
+            onSelectRelatedTitle={(rel) => setSelectedStreamTitle(rel)}
+          />
+        )}
+      </AnimatePresence>
 
-      <VideoPlayerModal
-        title={activePlayer?.title ?? null}
-        episodeId={activePlayer?.episodeId}
-        initialTimeSeconds={activePlayer?.startTime ?? 0}
-        preferredAudioMode={activePlayer?.audioMode ?? 'legendado'}
-        settings={streamingSettings}
-        isMobileOrPwa={pwa.isMobileOrPwa}
-        isMovieDownloaded={
-          activePlayer ? offlineMovies.some((m) => m.id === activePlayer.title.id) : false
-        }
-        movieDownloadProgress={movieDownloadProgress}
-        onStartMovieDownload={handleStartMovieDownload}
-        onClose={() => setActivePlayer(null)}
-        onSelectEpisode={handlePlayerSelectEpisode}
-        onProgressUpdate={handleWatchProgressUpdate}
-      />
+      <Suspense fallback={null}>
+        <AnimatePresence>
+          {activePlayer && (
+            <VideoPlayerModal
+              key={`player-${activePlayer.title.id}`}
+              title={activePlayer.title}
+              episodeId={activePlayer.episodeId}
+              initialTimeSeconds={activePlayer.startTime}
+              preferredAudioMode={activePlayer.audioMode ?? 'legendado'}
+              settings={streamingSettings}
+              isMobileOrPwa={pwa.isMobileOrPwa}
+              isMovieDownloaded={offlineMovies.some((m) => m.id === activePlayer.title.id)}
+              movieDownloadProgress={movieDownloadProgress}
+              onStartMovieDownload={handleStartMovieDownload}
+              onClose={() => setActivePlayer(null)}
+              onSelectEpisode={handlePlayerSelectEpisode}
+              onProgressUpdate={handleWatchProgressUpdate}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
 
-      <StreamingSettingsHelpModal
-        mode={streamUtilityModal}
-        settings={streamingSettings}
-        isMobileOrPwa={pwa.isMobileOrPwa}
-        onUpdateSettings={setStreamingSettings}
-        onClose={() => setStreamUtilityModal(null)}
-      />
+      <AnimatePresence>
+        {streamUtilityModal && (
+          <StreamingSettingsHelpModal
+            key={`stream-util-${streamUtilityModal}`}
+            mode={streamUtilityModal}
+            settings={streamingSettings}
+            isMobileOrPwa={pwa.isMobileOrPwa}
+            onUpdateSettings={setStreamingSettings}
+            onClose={() => setStreamUtilityModal(null)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Mobile / PWA Native Bottom Navigation Bar */}
       {!activePlayer && !launchingGame && (

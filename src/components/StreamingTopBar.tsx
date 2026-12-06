@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Bell, Menu, Search, SlidersHorizontal, X } from 'lucide-react';
+import { POPOVER_VARIANTS, SPRING_SNAPPY, TAP_BUTTON } from '../utils/motion';
 import type { StreamingTypeFilter } from '../types/streaming';
 import type { UserProfile } from '../types/store';
 import avatarWinotikk from '../assets/images/avatar_winotikk_1795288189423.jpg';
@@ -104,48 +106,55 @@ export function StreamingTopBar({
             </button>
           </div>
 
-          {filterOpen && (
-            <div
-              role="dialog"
-              aria-label="Streaming catalog filters"
-              className="absolute left-0 top-full z-40 mt-2 w-[270px] rounded-2xl border border-white/10 bg-[#161616] p-4 shadow-2xl"
-            >
-              <div className="mb-2.5 flex items-center justify-between">
-                <h3 className="text-xs font-semibold text-white">Filter by Category</h3>
-                {typeFilter !== 'All' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectTypeFilter('All');
-                      setFilterOpen(false);
-                    }}
-                    className="text-xs font-medium text-[#FF2A3B] hover:text-[#FF4D5C]"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {FILTER_OPTIONS.map((opt) => (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => {
-                      onSelectTypeFilter(opt);
-                      setFilterOpen(false);
-                    }}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                      typeFilter === opt
-                        ? 'bg-[#E5192B] text-white'
-                        : 'bg-[#222222] text-neutral-300 hover:bg-[#2C2C2C] hover:text-white'
-                    }`}
-                  >
-                    {opt}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          <AnimatePresence>
+            {filterOpen && (
+              <motion.div
+                role="dialog"
+                aria-label="Streaming catalog filters"
+                variants={POPOVER_VARIANTS}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="absolute left-0 top-full z-40 mt-2 w-[270px] rounded-2xl border border-white/10 bg-[#161616]/98 p-4 shadow-2xl backdrop-blur-xl"
+              >
+                <div className="mb-2.5 flex items-center justify-between">
+                  <h3 className="text-xs font-semibold text-white">Filter by Category</h3>
+                  {typeFilter !== 'All' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectTypeFilter('All');
+                        setFilterOpen(false);
+                      }}
+                      className="text-xs font-medium text-[#FF2A3B] hover:text-[#FF4D5C]"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {FILTER_OPTIONS.map((opt) => (
+                    <motion.button
+                      key={opt}
+                      type="button"
+                      whileTap={TAP_BUTTON}
+                      onClick={() => {
+                        onSelectTypeFilter(opt);
+                        setFilterOpen(false);
+                      }}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                        typeFilter === opt
+                          ? 'bg-[#E5192B] text-white'
+                          : 'bg-[#222222] text-neutral-300 hover:bg-[#2C2C2C] hover:text-white'
+                      }`}
+                    >
+                      {opt}
+                    </motion.button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
@@ -155,19 +164,27 @@ export function StreamingTopBar({
           {STREAM_TABS.map((tab) => {
             const isActive = typeFilter === tab || (typeFilter === 'All' && tab === 'Movies');
             return (
-              <button
+              <motion.button
                 key={tab}
                 type="button"
+                whileTap={TAP_BUTTON}
                 onClick={() => onSelectTypeFilter(typeFilter === tab ? 'All' : tab)}
                 aria-pressed={isActive}
-                className={`text-[15px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2FF] px-1 py-0.5 ${
+                className={`relative text-[15px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2FF] px-1 py-1 ${
                   isActive
                     ? 'text-[#00D2FF]'
                     : 'text-white hover:text-[#00D2FF]'
                 }`}
               >
-                {tab}
-              </button>
+                <span>{tab}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="stream-tab-underline"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#00D2FF]"
+                  />
+                )}
+              </motion.button>
             );
           })}
         </nav>

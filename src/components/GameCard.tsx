@@ -1,6 +1,8 @@
 import { Info, Play } from 'lucide-react';
+import { motion } from 'motion/react';
 import type { Game } from '../types/store';
 import { GameCoverArt } from './GameCoverArt';
+import { CARD_HOVER, TAP_BUTTON } from '../utils/motion';
 
 interface GameCardProps {
   game: Game;
@@ -56,7 +58,10 @@ export function GameCard({
   };
 
   return (
-    <article className="group flex flex-col select-none">
+    <motion.article
+      whileHover={CARD_HOVER}
+      className="group flex flex-col select-none will-change-transform"
+    >
       {/* Box artwork without artificial borders, 100% full and proportional to the original game */}
       <div
         className={`relative w-full ${aspectClass} overflow-hidden rounded-2xl bg-[#141414] shadow-md`}
@@ -123,25 +128,27 @@ export function GameCard({
 
         {/* Quick Actions Bar: Jogar e Detalhes */}
         <div className="mt-2.5 flex items-center gap-2 w-full">
-          <button
+          <motion.button
             type="button"
+            whileTap={TAP_BUTTON}
             onClick={handlePlay}
             className="flex-1 h-8 rounded-xl bg-[#E5192B] hover:bg-[#FF2436] text-white text-[11.5px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <Play className="h-3.5 w-3.5 fill-white" />
             <span>Jogar</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={TAP_BUTTON}
             onClick={handleSelect}
             aria-label={`Ver detalhes de ${game.title}`}
             className="h-8 px-2.5 rounded-xl bg-[#1C1C1C] hover:bg-[#262626] border border-white/[0.08] text-neutral-300 hover:text-white text-[11.5px] font-semibold inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B]"
           >
             <Info className="h-3.5 w-3.5" />
-          </button>
+          </motion.button>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

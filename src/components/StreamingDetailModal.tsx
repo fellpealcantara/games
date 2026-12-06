@@ -1,4 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
+import {
+  MODAL_BACKDROP_VARIANTS,
+  MODAL_PANEL_VARIANTS,
+  SPRING_SNAPPY,
+  TAP_BUTTON,
+} from '../utils/motion';
 import {
   Check,
   Download,
@@ -186,14 +193,22 @@ export function StreamingDetailModal({
     tmdbDetails?.backdrop || resolveMediaImageUrl(title.heroImage || title.cardImage);
 
   return (
-    <div
+    <motion.div
+      variants={MODAL_BACKDROP_VARIANTS}
+      initial="initial"
+      animate="animate"
+      exit="exit"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="stream-detail-title"
       onClick={onClose}
     >
-      <div
+      <motion.div
+        variants={MODAL_PANEL_VARIANTS}
+        initial="initial"
+        animate="animate"
+        exit="exit"
         className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-[24px] border border-white/10 bg-[#121212] shadow-2xl store-scroll"
         onClick={(e) => e.stopPropagation()}
       >
@@ -378,28 +393,40 @@ export function StreamingDetailModal({
           <div className="flex items-center gap-3 border-t border-white/[0.08] pt-4">
             <span className="text-xs font-semibold text-neutral-400">Preferencia de Reproducao:</span>
             <div className="inline-flex rounded-xl bg-[#1A1A1A] p-1 border border-white/10">
-              <button
+              <motion.button
                 type="button"
+                whileTap={TAP_BUTTON}
                 onClick={() => setSelectedAudio('legendado')}
-                className={`rounded-lg px-3.5 py-1 text-xs font-bold transition-colors ${
-                  selectedAudio === 'legendado'
-                    ? 'bg-[#E5192B] text-white'
-                    : 'text-neutral-300 hover:text-white'
+                className={`relative rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  selectedAudio === 'legendado' ? 'text-white' : 'text-neutral-300 hover:text-white'
                 }`}
               >
-                Original + Legenda PT-BR
-              </button>
-              <button
+                {selectedAudio === 'legendado' && (
+                  <motion.span
+                    layoutId="detail-audio-pill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-lg bg-[#E5192B]"
+                  />
+                )}
+                <span className="relative z-10">Original + Legenda PT-BR</span>
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={TAP_BUTTON}
                 onClick={() => setSelectedAudio('dublado')}
-                className={`rounded-lg px-3.5 py-1 text-xs font-bold transition-colors ${
-                  selectedAudio === 'dublado'
-                    ? 'bg-[#E5192B] text-white'
-                    : 'text-neutral-300 hover:text-white'
+                className={`relative rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  selectedAudio === 'dublado' ? 'text-white' : 'text-neutral-300 hover:text-white'
                 }`}
               >
-                Dublado PT-BR (Servidor BR)
-              </button>
+                {selectedAudio === 'dublado' && (
+                  <motion.span
+                    layoutId="detail-audio-pill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-lg bg-[#E5192B]"
+                  />
+                )}
+                <span className="relative z-10">Dublado PT-BR (Servidor BR)</span>
+              </motion.button>
             </div>
           </div>
 
@@ -418,18 +445,26 @@ export function StreamingDetailModal({
                 {seasons.length > 0 && (
                   <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
                     {seasons.map((s) => (
-                      <button
+                      <motion.button
                         key={s}
                         type="button"
+                        whileTap={TAP_BUTTON}
                         onClick={() => setSelectedSeason(s)}
-                        className={`rounded-xl px-4 py-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
+                        className={`relative rounded-xl px-4 py-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
                           activeSeason === s
-                            ? 'bg-[#E5192B] text-white shadow-md'
+                            ? 'text-white'
                             : 'bg-[#1C1C1C] text-neutral-300 hover:bg-[#282828] hover:text-white'
                         }`}
                       >
-                        Temporada {s}
-                      </button>
+                        {activeSeason === s && (
+                          <motion.span
+                            layoutId="detail-season-pill"
+                            transition={SPRING_SNAPPY}
+                            className="absolute inset-0 rounded-xl bg-[#E5192B] shadow-md"
+                          />
+                        )}
+                        <span className="relative z-10">Temporada {s}</span>
+                      </motion.button>
                     ))}
                   </div>
                 )}
@@ -547,7 +582,7 @@ export function StreamingDetailModal({
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

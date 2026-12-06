@@ -1,4 +1,10 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import {
+  MODAL_BACKDROP_VARIANTS,
+  MODAL_PANEL_VARIANTS,
+  TAP_BUTTON,
+} from '../utils/motion';
 import {
   Cloud,
   Cpu,
@@ -62,14 +68,22 @@ export function GameDetailModal({
   const heroBg = getGameHeroUrl(game.id);
 
   return (
-    <div
+    <motion.div
+      variants={MODAL_BACKDROP_VARIANTS}
+      initial="initial"
+      animate="animate"
+      exit="exit"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs select-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby="game-detail-title"
       onClick={onClose}
     >
-      <div
+      <motion.div
+        variants={MODAL_PANEL_VARIANTS}
+        initial="initial"
+        animate="animate"
+        exit="exit"
         className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[24px] border border-white/10 bg-[#121212] shadow-2xl store-scroll"
         onClick={(e) => e.stopPropagation()}
       >
@@ -244,8 +258,9 @@ export function GameDetailModal({
                 </span>
               </div>
 
-              <button
+              <motion.button
                 type="button"
+                whileTap={TAP_BUTTON}
                 onClick={() => onToggleWishlist(game.id)}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#242424] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2F2F2F]"
               >
@@ -255,11 +270,11 @@ export function GameDetailModal({
                   }`}
                 />
                 {isWishlisted ? 'Salvo nos Favoritos' : 'Favoritar Jogo'}
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

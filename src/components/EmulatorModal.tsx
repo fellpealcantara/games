@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { MODAL_BACKDROP_VARIANTS, POPOVER_VARIANTS, TAP_BUTTON } from '../utils/motion';
 import {
   AlertCircle,
   Camera,
@@ -437,9 +439,13 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
   const controlRows = getConsoleControlGuide(game.console);
 
   return (
-    <div
+    <motion.div
       ref={containerRef}
       data-testid="emulator-modal"
+      variants={MODAL_BACKDROP_VARIANTS}
+      initial="initial"
+      animate="animate"
+      exit="exit"
       className={`fixed inset-0 z-50 flex flex-col bg-black ${
         isFullscreen ? 'p-0' : 'p-0 sm:p-4 bg-[#080808]'
       }`}
@@ -448,34 +454,42 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
       aria-label={`Emulador: ${game.title}`}
     >
       {/* 100% True Fullscreen Minimal Top-Left Corner Controls (Tiny Close + Minimize ONLY) */}
-      {isFullscreen && (
-        <div
-          className="fixed top-2 left-2 z-50 flex items-center gap-1 rounded-full bg-black/55 p-1 backdrop-blur-md border border-white/15 shadow-lg"
-          style={{
-            top: 'max(0.5rem, env(safe-area-inset-top))',
-            left: 'max(0.5rem, env(safe-area-inset-left))',
-          }}
-        >
-          <button
-            type="button"
-            onClick={handleCloseModal}
-            aria-label="Fechar jogo"
-            title="Fechar"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-[#E5192B] hover:text-white"
+      <AnimatePresence>
+        {isFullscreen && (
+          <motion.div
+            variants={POPOVER_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="fixed top-2 left-2 z-50 flex items-center gap-1 rounded-full bg-black/55 p-1 backdrop-blur-md border border-white/15 shadow-lg"
+            style={{
+              top: 'max(0.5rem, env(safe-area-inset-top))',
+              left: 'max(0.5rem, env(safe-area-inset-left))',
+            }}
           >
-            <X className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label="Diminuir tela cheia"
-            title="Sair da tela cheia"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-white/25 hover:text-white"
-          >
-            <Minimize2 className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
+            <motion.button
+              type="button"
+              whileTap={TAP_BUTTON}
+              onClick={handleCloseModal}
+              aria-label="Fechar jogo"
+              title="Fechar"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-[#E5192B] hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </motion.button>
+            <motion.button
+              type="button"
+              whileTap={TAP_BUTTON}
+              onClick={toggleFullscreen}
+              aria-label="Diminuir tela cheia"
+              title="Sair da tela cheia"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-white/25 hover:text-white"
+            >
+              <Minimize2 className="h-3.5 w-3.5" />
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div
         className={`flex flex-1 min-h-0 flex-col overflow-hidden bg-black ${
@@ -892,6 +906,6 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
         </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

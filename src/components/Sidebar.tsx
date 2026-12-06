@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { SPRING_GENTLE, SPRING_SNAPPY, TAP_BUTTON } from '../utils/motion';
 import {
   ChevronUp,
   ChevronDown,
@@ -191,40 +193,52 @@ export function Sidebar({
           )}
         </div>
 
-        {/* Mode Switch: Games <-> Streaming */}
+        {/* Mode Switch: Games <-> Streaming with Framer Motion sliding pill */}
         <div
           role="tablist"
           aria-label="Platform mode switch"
           className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-[#0D0D0D] p-1 ring-1 ring-white/[0.06]"
         >
-          <button
+          <motion.button
             type="button"
             role="tab"
+            whileTap={TAP_BUTTON}
             aria-selected={!isStreaming}
             onClick={() => onChangeAppMode('games')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11.5px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B] ${
-              !isStreaming
-                ? 'bg-[#E5192B] text-white'
-                : 'text-neutral-400 hover:bg-[#1A1A1A] hover:text-white'
+            className={`relative flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11.5px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B] ${
+              !isStreaming ? 'text-white' : 'text-neutral-400 hover:text-white'
             }`}
           >
-            <Gamepad2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Games</span>
-          </button>
-          <button
+            {!isStreaming && (
+              <motion.span
+                layoutId="sidebar-mode-pill"
+                transition={SPRING_SNAPPY}
+                className="absolute inset-0 rounded-lg bg-[#E5192B] shadow-md shadow-[#E5192B]/25"
+              />
+            )}
+            <Gamepad2 className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="relative z-10">Games</span>
+          </motion.button>
+          <motion.button
             type="button"
             role="tab"
+            whileTap={TAP_BUTTON}
             aria-selected={isStreaming}
             onClick={() => onChangeAppMode('streaming')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11.5px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B] ${
-              isStreaming
-                ? 'bg-[#E5192B] text-white'
-                : 'text-neutral-400 hover:bg-[#1A1A1A] hover:text-white'
+            className={`relative flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11.5px] font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B] ${
+              isStreaming ? 'text-white' : 'text-neutral-400 hover:text-white'
             }`}
           >
-            <Film className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Streaming</span>
-          </button>
+            {isStreaming && (
+              <motion.span
+                layoutId="sidebar-mode-pill"
+                transition={SPRING_SNAPPY}
+                className="absolute inset-0 rounded-lg bg-[#E5192B] shadow-md shadow-[#E5192B]/25"
+              />
+            )}
+            <Film className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="relative z-10">Streaming</span>
+          </motion.button>
         </div>
 
         {/* Adaptive Sidebar Navigation */}
@@ -598,16 +612,30 @@ export function Sidebar({
     <>
       <div className="hidden lg:block lg:h-full">{sidebarBody}</div>
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <div className="relative z-10 h-full p-3">{sidebarBody}</div>
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={SPRING_GENTLE}
+              className="relative z-10 h-full p-3"
+            >
+              {sidebarBody}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
