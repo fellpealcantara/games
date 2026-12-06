@@ -29,6 +29,7 @@ export type GameEditionLabel =
   | 'ORIGINAL CD'
   | 'REMASTER'
   | 'WEB EDITION'
+  | 'DIRECTORS CUT'
   | 'PRE-ORDER';
 
 export interface Game {

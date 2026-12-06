@@ -25,7 +25,10 @@ import type {
 } from '../types/streaming';
 import { HOT_SEARCH_KEYWORDS, STREAM_HOME_SECTIONS } from '../data/streaming';
 import { getWatchProgressPercent } from '../utils/streamingLogic';
-import { resolveMediaImageUrl } from '../services/streamingService';
+import {
+  resolveMediaImageUrl,
+  resolveStreamingPlayback,
+} from '../services/streamingService';
 import { buildDynamicHomeSections } from '../utils/streamingCurator';
 
 interface StreamingHomeViewProps {
@@ -46,12 +49,10 @@ interface StreamingHomeViewProps {
   onSearchChange?: (val: string) => void;
 }
 
+// Fallback preview clips only if a regional banner has no direct HLS source
 const HERO_PREVIEW_CLIPS: string[] = [
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4',
+  'https://media.w3.org/2010/05/sintel/trailer.mp4',
+  'https://vjs.zencdn.net/v/oceans.mp4',
 ];
 
 type SectionMediaTypeFilter = 'Todos' | 'Filmes' | 'Séries' | 'Animes';
@@ -90,12 +91,23 @@ export function StreamingHomeView({
   const activeHero = heroTitles[heroIndex] ?? allTitles[0];
   const progressByTitleId = new Map(watchProgress.map((p) => [p.titleId, p]));
 
-  // Auto-scroll hero carousel every 8 seconds
+  // Dynamic Curated Sections Pipeline MUST run before any conditional returns (Rules of Hooks)
+  const homeSections = useMemo(() => {
+    return buildDynamicHomeSections({
+      baseSections: STREAM_HOME_SECTIONS,
+      catalog: allTitles,
+      watchProgress,
+      myListIds,
+      typeFilter,
+    });
+  }, [allTitles, watchProgress, myListIds, typeFilter]);
+
+  // Auto-scroll hero carousel every 12 seconds (only when not hovered)
   useEffect(() => {
     if (isPaused || heroTitles.length <= 1) return;
     const timer = window.setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % heroTitles.length);
-    }, 8000);
+    }, 12000);
     return () => window.clearInterval(timer);
   }, [heroTitles.length, isPaused]);
 
@@ -107,7 +119,7 @@ export function StreamingHomeView({
     setHeroIndex((prev) => (prev + 1) % heroTitles.length);
   };
 
-  // Video excerpt preview handling for active hero starting at 50%
+  // Video excerpt preview handling for active hero starting at 50% (real HLS excerpt from /api/stream)
   useEffect(() => {
     setVideoLoaded(false);
     setCrossfadeReady(false);
@@ -118,89 +130,121 @@ export function StreamingHomeView({
     }
 
     const video = heroVideoRef.current;
-    if (!video) return;
+    if (!video || !activeHero) return;
 
     video.pause();
 
+    let cancelled = false;
     let crossfadeTimer: number | null = null;
     let didSeekToHalf = false;
 
-    const stream = activeHero?.streamUrl;
-    const fallbackClip = HERO_PREVIEW_CLIPS[heroIndex % HERO_PREVIEW_CLIPS.length];
-    const isHls = typeof stream === 'string' && stream.includes('.m3u8');
+    const triggerCrossfade = () => {
+      if (cancelled) return;
+      setVideoLoaded(true);
+      if (crossfadeTimer) window.clearTimeout(crossfadeTimer);
+      crossfadeTimer = window.setTimeout(() => {
+        if (!cancelled) setCrossfadeReady(true);
+      }, 900);
+    };
 
-    const handleLoadedMetadata = () => {
-      if (!didSeekToHalf && video.duration && Number.isFinite(video.duration) && video.duration > 0) {
-        // Jump directly to 50% (halfway through the movie or episode)
+    const handleReadyToPlay = () => {
+      if (cancelled || !video) return;
+      if (!didSeekToHalf && video.duration && Number.isFinite(video.duration) && video.duration > 10) {
         video.currentTime = video.duration * 0.5;
         didSeekToHalf = true;
       }
       video.muted = isHeroMuted;
       video
         .play()
-        .then(() => {
-          setVideoLoaded(true);
-          // Wait 1.0s before crossfading video in, allowing the high-res poster to be seen first
-          crossfadeTimer = window.setTimeout(() => {
-            setCrossfadeReady(true);
-          }, 1000);
-        })
+        .then(triggerCrossfade)
         .catch(() => {
-          // Autoplay policy fallback
+          video.muted = true;
+          video.play().then(triggerCrossfade).catch(() => {});
         });
     };
 
-    if (isHls && Hls.isSupported()) {
-      const hls = new Hls({
-        enableWorker: true,
-        lowLatencyMode: false,
-        capLevelToPlayerSize: true,
-      });
-      hlsRef.current = hls;
-      hls.loadSource(stream);
-      hls.attachMedia(video);
+    const attachStream = (url: string) => {
+      if (cancelled || !video) return;
+      const isHls = url.includes('.m3u8') || url.startsWith('/api/hls');
 
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        handleLoadedMetadata();
-      });
+      if (isHls && Hls.isSupported()) {
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: false,
+          capLevelToPlayerSize: true,
+          maxBufferLength: 12,
+        });
+        hlsRef.current = hls;
+        hls.loadSource(url);
+        hls.attachMedia(video);
 
-      hls.on(Hls.Events.LEVEL_LOADED, (_, data) => {
-        if (!didSeekToHalf && data.details?.totalduration) {
-          video.currentTime = data.details.totalduration * 0.5;
-          didSeekToHalf = true;
-        }
-      });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          handleReadyToPlay();
+        });
 
-      hls.on(Hls.Events.ERROR, (_, err) => {
-        if (err.fatal) {
-          hls.destroy();
-          hlsRef.current = null;
-          video.src = fallbackClip;
-          video.load();
-        }
-      });
-    } else if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = stream;
-      video.load();
+        hls.on(Hls.Events.LEVEL_LOADED, (_, data) => {
+          if (!didSeekToHalf && data.details?.totalduration && data.details.totalduration > 20) {
+            video.currentTime = data.details.totalduration * 0.5;
+            didSeekToHalf = true;
+          }
+        });
+
+        hls.on(Hls.Events.ERROR, (_, err) => {
+          if (err.fatal && !cancelled) {
+            hls.destroy();
+            hlsRef.current = null;
+          }
+        });
+      } else {
+        video.src = url;
+        video.load();
+      }
+    };
+
+    video.addEventListener('loadedmetadata', handleReadyToPlay);
+    video.addEventListener('canplay', handleReadyToPlay);
+
+    // Resolve real HLS stream of the featured movie/series in the background
+    const directStream = activeHero.streamUrl;
+    if (directStream && (directStream.includes('.m3u8') || directStream.endsWith('.mp4'))) {
+      attachStream(directStream);
     } else {
-      video.src = typeof stream === 'string' && stream.endsWith('.mp4') ? stream : fallbackClip;
-      video.load();
+      resolveStreamingPlayback({
+        title: activeHero.title,
+        isTv: Boolean(activeHero.isSeries),
+        year: activeHero.year,
+        tmdbId: activeHero.tmdbId,
+        season: 1,
+        episode: 1,
+      }).then((res) => {
+        if (cancelled) return;
+        if (res?.streamUrl) {
+          attachStream(res.streamUrl);
+        } else {
+          attachStream(HERO_PREVIEW_CLIPS[heroIndex % HERO_PREVIEW_CLIPS.length]);
+        }
+      });
     }
 
-    video.addEventListener('loadedmetadata', handleLoadedMetadata);
-    video.addEventListener('canplay', handleLoadedMetadata);
-
     return () => {
+      cancelled = true;
       if (crossfadeTimer) window.clearTimeout(crossfadeTimer);
-      video.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      video.removeEventListener('canplay', handleLoadedMetadata);
+      video.removeEventListener('loadedmetadata', handleReadyToPlay);
+      video.removeEventListener('canplay', handleReadyToPlay);
       if (hlsRef.current) {
         hlsRef.current.destroy();
         hlsRef.current = null;
       }
       video.pause();
     };
-  }, [activeHero?.id, heroIndex, isHeroMuted]);
+  }, [activeHero?.id, activeHero?.title, heroIndex]);
+
+  // Keep mute state synced without restarting the stream
+  useEffect(() => {
+    if (heroVideoRef.current) {
+      heroVideoRef.current.muted = isHeroMuted;
+    }
+  }, [isHeroMuted]);
 
   // Section Detail View
   if (selectedSection) {
@@ -547,23 +591,11 @@ export function StreamingHomeView({
     );
   }
 
-  // Dynamic Curated Sections Pipeline (Curated Intelligence Architecture)
-  const homeSections = useMemo(() => {
-    return buildDynamicHomeSections({
-      baseSections: STREAM_HOME_SECTIONS,
-      catalog: allTitles,
-      watchProgress,
-      myListIds,
-      typeFilter,
-    });
-  }, [allTitles, watchProgress, myListIds, typeFilter]);
+  if (!activeHero) return null;
 
   const isHeroInList = myListIds.includes(activeHero.id);
   const isHeroLiked = likedIds.includes(activeHero.id);
   const heroImgUrl = resolveMediaImageUrl(activeHero.heroImage);
-  const heroVideoSrc = activeHero.streamUrl?.endsWith('.mp4')
-    ? activeHero.streamUrl
-    : HERO_PREVIEW_CLIPS[heroIndex % HERO_PREVIEW_CLIPS.length];
 
   return (
     <div className="space-y-8 pb-6 select-none">
@@ -726,7 +758,7 @@ export function StreamingHomeView({
             const active = idx === heroIndex;
             return (
               <button
-                key={item.id}
+                key={`${item.id}-${idx}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
@@ -809,7 +841,7 @@ export function StreamingHomeView({
             </div>
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 min-[2100px]:grid-cols-8 min-[2500px]:grid-cols-9 min-[3000px]:grid-cols-11 min-[3400px]:grid-cols-12">
-              {displayItems.map((title) => {
+              {displayItems.map((title, itemIdx) => {
                 const cardUrl = resolveMediaImageUrl(title.cardImage);
                 const prog = progressByTitleId.get(title.id);
                 const pct = prog
@@ -817,7 +849,7 @@ export function StreamingHomeView({
                   : 0;
 
                 return (
-                  <article key={title.id} className="group flex flex-col select-none">
+                  <article key={`${section.id || idx}-${title.id}-${itemIdx}`} className="group flex flex-col select-none">
                     <div className="relative overflow-hidden rounded-2xl bg-[#161616] border border-white/[0.06]">
                       <button
                         type="button"

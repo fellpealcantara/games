@@ -3,15 +3,20 @@ import {
   Check,
   Download,
   Film,
+  Loader2,
   Play,
   Plus,
   Star,
   ThumbsUp,
   X,
 } from 'lucide-react';
-import type { StreamingTitle, WatchProgress } from '../types/streaming';
+import type { Episode, StreamingTitle, WatchProgress } from '../types/streaming';
 import { getWatchProgressPercent } from '../utils/streamingLogic';
-import { resolveMediaImageUrl } from '../services/streamingService';
+import {
+  fetchStreamingDetails,
+  resolveMediaImageUrl,
+  type EnrichedTmdbDetails,
+} from '../services/streamingService';
 
 interface StreamingDetailModalProps {
   title: StreamingTitle | null;
@@ -43,12 +48,50 @@ export function StreamingDetailModal({
   onSelectRelatedTitle,
 }: StreamingDetailModalProps) {
   const [selectedSeason, setSelectedSeason] = useState<number>(1);
-  const [selectedAudio, setSelectedAudio] = useState<'dublado' | 'legendado'>('dublado');
+  const [selectedAudio, setSelectedAudio] = useState<'dublado' | 'legendado'>('legendado');
+  const [tmdbDetails, setTmdbDetails] = useState<EnrichedTmdbDetails | null>(null);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
-  const isSeries = Boolean(title?.isSeries);
+  const isSeries = Boolean(title?.isSeries || tmdbDetails?.isTv);
+
+  // Reset state when title changes
+  useEffect(() => {
+    setTmdbDetails(null);
+    setSelectedSeason(1);
+  }, [title?.id]);
+
+  // Enrich metadata, real seasons, and real episodes for the selected season from /api/stream
+  useEffect(() => {
+    if (!title) return;
+    let cancelled = false;
+    setIsLoadingDetails(true);
+
+    fetchStreamingDetails({
+      title: title.title,
+      isTv: Boolean(title.isSeries),
+      year: title.year,
+      tmdbId: title.tmdbId,
+      season: selectedSeason,
+    })
+      .then((details) => {
+        if (!cancelled && details) {
+          setTmdbDetails(details);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingDetails(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [title?.id, title?.title, title?.isSeries, title?.year, title?.tmdbId, selectedSeason]);
 
   const seasons = useMemo(() => {
     if (!title || !isSeries) return [];
+    if (tmdbDetails?.seasons && tmdbDetails.seasons.length > 0) {
+      return tmdbDetails.seasons.map((s) => s.seasonNumber);
+    }
     if (title.seasons && title.seasons.length > 0) {
       return title.seasons.map((s) => s.seasonNumber);
     }
@@ -58,46 +101,75 @@ export function StreamingDetailModal({
     }
     const count = title.seasonsCount && title.seasonsCount > 0 ? title.seasonsCount : 1;
     return Array.from({ length: count }, (_, i) => i + 1);
-  }, [title, isSeries]);
-
-  useEffect(() => {
-    if (seasons.length > 0) {
-      setSelectedSeason(seasons[0]);
-    } else {
-      setSelectedSeason(1);
-    }
-  }, [title?.id, seasons]);
-
-  if (!title) return null;
+  }, [title, isSeries, tmdbDetails?.seasons]);
 
   const activeSeason = seasons.includes(selectedSeason) ? selectedSeason : (seasons[0] ?? 1);
 
-  // Episodes for active season
-  const seasonEpisodes = useMemo(() => {
-    if (!isSeries) return [];
+  // ALL HOOKS MUST RUN BEFORE ANY CONDITIONAL RETURN (Rules of Hooks)
+  const seasonEpisodes: Episode[] = useMemo(() => {
+    if (!title || !isSeries) return [];
+
+    // Prefer real TMDB episodes for the active season
+    if (tmdbDetails?.episodes && tmdbDetails.episodes.length > 0) {
+      return tmdbDetails.episodes.map((ep) => ({
+        id: `${title.id}-s${ep.season}-e${ep.number}`,
+        season: ep.season,
+        number: ep.number,
+        title: ep.title,
+        durationSeconds: (ep.durationMinutes || 45) * 60,
+        durationLabel: `${ep.durationMinutes || 45}m`,
+        synopsis: ep.synopsis,
+        thumbnail: ep.thumbnail || title.cardImage,
+        subtitles: [],
+      }));
+    }
+
     const eps = (title.episodes ?? []).filter((ep) => ep.season === activeSeason);
     if (eps.length > 0) return eps;
 
-    // Fallback: generate season episodes if none matched
-    const count = 8;
-    return Array.from({ length: count }, (_, i) => ({
+    return Array.from({ length: 8 }, (_, i) => ({
       id: `${title.id}-s${activeSeason}-e${i + 1}`,
       season: activeSeason,
       number: i + 1,
-      title: `Episódio ${i + 1}`,
+      title: `Episodio ${i + 1}`,
       durationSeconds: 2700,
       durationLabel: '45m',
-      synopsis: `Episódio ${i + 1} da Temporada ${activeSeason} em transmissão oficial Ultra HD 4K HDR.`,
+      synopsis: `Episodio ${i + 1} da Temporada ${activeSeason} em transmissao Full HD.`,
       thumbnail: title.cardImage,
       subtitles: [],
     }));
-  }, [title, isSeries, activeSeason]);
+  }, [title, isSeries, activeSeason, tmdbDetails?.episodes]);
+
+  if (!title) return null;
+
+  const enrichedTitle: StreamingTitle = tmdbDetails
+    ? {
+        ...title,
+        tmdbId: tmdbDetails.tmdbId || title.tmdbId,
+        isSeries,
+        synopsis: tmdbDetails.synopsis || title.synopsis,
+        rating: tmdbDetails.rating > 0 ? tmdbDetails.rating : title.rating,
+        genres: tmdbDetails.genres.length > 0 ? tmdbDetails.genres : title.genres,
+        seasonsCount: tmdbDetails.seasons.length || title.seasonsCount,
+        seasons:
+          tmdbDetails.seasons.length > 0
+            ? tmdbDetails.seasons.map((s) => ({
+                title: s.title,
+                vodId: title.id,
+                seasonNumber: s.seasonNumber,
+                isDefault: s.isDefault,
+              }))
+            : title.seasons,
+        episodes: seasonEpisodes.length > 0 ? seasonEpisodes : title.episodes,
+      }
+    : title;
 
   const resumeEpisode = progress?.episodeId
-    ? title.episodes?.find((e) => e.id === progress.episodeId)
+    ? seasonEpisodes.find((e) => e.id === progress.episodeId) || seasonEpisodes[0]
     : seasonEpisodes[0];
 
-  const heroBannerUrl = resolveMediaImageUrl(title.heroImage || title.cardImage);
+  const heroBannerUrl =
+    tmdbDetails?.backdrop || resolveMediaImageUrl(title.heroImage || title.cardImage);
 
   return (
     <div
@@ -112,10 +184,10 @@ export function StreamingDetailModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Hero Banner */}
-        <div className="relative h-64 sm:h-80 w-full overflow-hidden">
+        <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-[#0A0A0A]">
           <img
             src={heroBannerUrl}
-            alt={title.title}
+            alt={enrichedTitle.title}
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"
           />
@@ -133,24 +205,24 @@ export function StreamingDetailModal({
           <div className="absolute bottom-5 left-6 right-6">
             <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-300">
               <span className="font-semibold text-[#FF2A3B]">
-                {isSeries ? 'Série' : 'Filme'}
+                {isSeries ? 'Serie' : 'Filme'}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{title.year}</span>
+              <span>{enrichedTitle.year}</span>
               <span aria-hidden="true">·</span>
               <span className="rounded bg-[#242424] px-1.5 py-0.5 text-[10.5px] font-semibold text-white">
-                {title.maturity}
+                {enrichedTitle.maturity}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{title.durationLabel}</span>
+              <span>{enrichedTitle.durationLabel}</span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1 font-semibold text-white tabular-nums">
                 <Star className="h-3.5 w-3.5 fill-[#FF2A3B] text-[#FF2A3B]" />
-                {title.rating.toFixed(1)}
+                {enrichedTitle.rating.toFixed(1)}
               </span>
               <span aria-hidden="true">·</span>
               <span className="rounded border border-[#FF2A3B]/40 bg-[#FF2A3B]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#FF2A3B]">
-                {title.quality}
+                {enrichedTitle.quality}
               </span>
             </div>
 
@@ -158,14 +230,14 @@ export function StreamingDetailModal({
               id="stream-detail-title"
               className="mt-1.5 text-2xl sm:text-3xl font-bold text-white tracking-tight"
             >
-              {title.title}
+              {enrichedTitle.title}
             </h2>
 
             {/* Action Row */}
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => onPlay(title, isSeries ? resumeEpisode?.id : undefined)}
+                onClick={() => onPlay(enrichedTitle, isSeries ? resumeEpisode?.id : undefined)}
                 className="inline-flex h-10 items-center gap-2 rounded-full bg-[#E5192B] px-6 text-xs font-bold text-white transition-colors hover:bg-[#FF2436]"
               >
                 <Play className="h-4 w-4 fill-white" />
@@ -181,7 +253,7 @@ export function StreamingDetailModal({
               <button
                 type="button"
                 onClick={() => onToggleMyList(title.id)}
-                aria-label={isInMyList ? 'Remover da Minha Lista' : 'Adicionar à Minha Lista'}
+                aria-label={isInMyList ? 'Remover da Minha Lista' : 'Adicionar a Minha Lista'}
                 className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
                   isInMyList
                     ? 'border-[#E5192B] bg-[#E5192B] text-white'
@@ -195,7 +267,7 @@ export function StreamingDetailModal({
               <button
                 type="button"
                 onClick={() => onToggleLike(title.id)}
-                aria-label={isLiked ? 'Descurtir título' : 'Curtir título'}
+                aria-label={isLiked ? 'Descurtir titulo' : 'Curtir titulo'}
                 className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
                   isLiked
                     ? 'border-[#E5192B] bg-[#E5192B] text-white'
@@ -208,7 +280,7 @@ export function StreamingDetailModal({
               <button
                 type="button"
                 onClick={() => onToggleDownload(title.id)}
-                aria-label={isDownloaded ? 'Remover download' : 'Baixar para assistir offline'}
+                aria-label={isDownloaded ? 'Remover salvo' : 'Salvar na biblioteca'}
                 className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
                   isDownloaded
                     ? 'border-white/40 bg-[#262626] text-white'
@@ -216,7 +288,7 @@ export function StreamingDetailModal({
                 }`}
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>{isDownloaded ? 'Baixado' : 'Baixar'}</span>
+                <span>{isDownloaded ? 'Salvo' : 'Salvar'}</span>
               </button>
             </div>
           </div>
@@ -227,40 +299,39 @@ export function StreamingDetailModal({
           <div className="grid gap-4 md:grid-cols-[1.7fr_1fr]">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">Sinopse</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-neutral-300">{title.synopsis}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-neutral-300">
+                {enrichedTitle.synopsis}
+              </p>
             </div>
 
             <div className="space-y-2 rounded-2xl bg-[#161616] p-4 border border-white/[0.06] text-xs text-neutral-400">
               <div>
-                <span className="text-neutral-500 font-medium">Gêneros: </span>
-                <span className="text-neutral-200">{title.genres.join(', ')}</span>
+                <span className="text-neutral-500 font-medium">Generos: </span>
+                <span className="text-neutral-200">{enrichedTitle.genres.join(', ')}</span>
               </div>
+              {tmdbDetails?.director && (
+                <div>
+                  <span className="text-neutral-500 font-medium">Direcao: </span>
+                  <span className="text-neutral-200">{tmdbDetails.director}</span>
+                </div>
+              )}
+              {tmdbDetails?.cast && tmdbDetails.cast.length > 0 && (
+                <div>
+                  <span className="text-neutral-500 font-medium">Elenco: </span>
+                  <span className="text-neutral-200">{tmdbDetails.cast.slice(0, 4).join(', ')}</span>
+                </div>
+              )}
               <div>
-                <span className="text-neutral-500 font-medium">Qualidade: </span>
-                <span className="text-neutral-200">{title.quality} · HLS 1080p</span>
-              </div>
-              <div>
-                <span className="text-neutral-500 font-medium">Transmissão: </span>
-                <span className="text-neutral-200">Oficial Ultra HD · Dolby Audio</span>
+                <span className="text-neutral-500 font-medium">Transmissao: </span>
+                <span className="text-neutral-200">HLS Full HD 1080p · Legendas PT-BR</span>
               </div>
             </div>
           </div>
 
-          {/* Audio Dublado / Legendado Selection Bar */}
+          {/* Audio Preference Bar */}
           <div className="flex items-center gap-3 border-t border-white/[0.08] pt-4">
-            <span className="text-xs font-semibold text-neutral-400">Opções de Áudio:</span>
+            <span className="text-xs font-semibold text-neutral-400">Preferencia de Reproducao:</span>
             <div className="inline-flex rounded-xl bg-[#1A1A1A] p-1 border border-white/10">
-              <button
-                type="button"
-                onClick={() => setSelectedAudio('dublado')}
-                className={`rounded-lg px-3.5 py-1 text-xs font-bold transition-colors ${
-                  selectedAudio === 'dublado'
-                    ? 'bg-[#E5192B] text-white'
-                    : 'text-neutral-300 hover:text-white'
-                }`}
-              >
-                Dublado
-              </button>
               <button
                 type="button"
                 onClick={() => setSelectedAudio('legendado')}
@@ -270,21 +341,34 @@ export function StreamingDetailModal({
                     : 'text-neutral-300 hover:text-white'
                 }`}
               >
-                Legendado
+                Original + Legenda PT-BR
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedAudio('dublado')}
+                className={`rounded-lg px-3.5 py-1 text-xs font-bold transition-colors ${
+                  selectedAudio === 'dublado'
+                    ? 'bg-[#E5192B] text-white'
+                    : 'text-neutral-300 hover:text-white'
+                }`}
+              >
+                Dublado / Padrao
               </button>
             </div>
           </div>
 
-          {/* If it's a Series: Season & Episode Selector */}
+          {/* Series Season & Episode Selector */}
           {isSeries && (
             <div className="border-t border-white/[0.08] pt-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <Film className="h-4 w-4 text-[#FF2A3B]" />
-                  <h3 className="text-base font-bold text-white">Temporadas & Episódios</h3>
+                  <h3 className="text-base font-bold text-white">Temporadas e Episodios</h3>
+                  {isLoadingDetails && (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-400" />
+                  )}
                 </div>
 
-                {/* Season Tabs Selector */}
                 {seasons.length > 0 && (
                   <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
                     {seasons.map((s) => (
@@ -305,12 +389,11 @@ export function StreamingDetailModal({
                 )}
               </div>
 
-              {/* Episodes List for Active Season */}
               <div className="mb-2 text-xs font-semibold text-neutral-400">
-                Episódios da Temporada {activeSeason} ({seasonEpisodes.length})
+                Episodios da Temporada {activeSeason} ({seasonEpisodes.length})
               </div>
 
-              <ol className="space-y-2.5" aria-label={`Episódios da Temporada ${activeSeason}`}>
+              <ol className="space-y-2.5" aria-label={`Episodios da Temporada ${activeSeason}`}>
                 {seasonEpisodes.map((ep) => {
                   const isCurrent = progress?.episodeId === ep.id;
                   const epPct =
@@ -327,8 +410,8 @@ export function StreamingDetailModal({
                     <li key={ep.id}>
                       <button
                         type="button"
-                        onClick={() => onPlay(title, ep.id)}
-                        aria-label={`Assistir Episódio ${ep.number}: ${ep.title}`}
+                        onClick={() => onPlay(enrichedTitle, ep.id)}
+                        aria-label={`Assistir Episodio ${ep.number}: ${ep.title}`}
                         className={`group flex w-full flex-col sm:flex-row sm:items-center gap-4 rounded-2xl p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B] ${
                           isCurrent
                             ? 'bg-[#202020] ring-1 ring-[#E5192B]/60'
@@ -383,10 +466,10 @@ export function StreamingDetailModal({
             </div>
           )}
 
-          {/* If it's a Movie: Related Titles Recommendations */}
+          {/* Related Titles */}
           {!isSeries && relatedTitles.length > 0 && (
             <div className="border-t border-white/[0.08] pt-5">
-              <h3 className="mb-3 text-sm font-bold text-white">Títulos Relacionados</h3>
+              <h3 className="mb-3 text-sm font-bold text-white">Titulos Relacionados</h3>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {relatedTitles.slice(0, 4).map((rel) => (
                   <button

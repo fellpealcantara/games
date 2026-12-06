@@ -7,10 +7,9 @@ import type {
   StreamingTitle,
 } from '../types/streaming';
 
-// Official FilmBR streaming endpoints & protocols
-// When running in browser (Vite dev server), use relative '/api/filmbr' to bypass CORS via proxy.
+// Streaming API endpoints - always use relative '/api/filmbr' in browser so both Vite dev and Vercel serverless handle CORS and headers cleanly.
 const IS_BROWSER = typeof window !== 'undefined';
-const API_BASE_URL = IS_BROWSER && window.location.hostname === 'localhost' ? '/api/filmbr' : 'https://filmbr.i2s1n.com';
+const API_BASE_URL = IS_BROWSER ? '/api/filmbr' : 'https://filmbr.i2s1n.com';
 export const OFFICIAL_IMAGE_CDN = 'https://79b2d.9ljp.com';
 
 const APP_CLIENT_ID = 'filmbr';
@@ -24,20 +23,72 @@ const CLIENT_DEVICE_ID = '3f9a72b85e2ba4740a36bdd234b08a20';
 const AES_KEY = CryptoJS.enc.Utf8.parse(AES_KEY_STRING);
 const AES_IV = CryptoJS.enc.Utf8.parse(AES_IV_STRING);
 
-// Stream Engine Constants (AES-256-GCM Vidrock fallback)
-const STREAM_ENGINE_BASE = 'https://vidrock.net';
-const STREAM_DECRYPT_KEY = new Uint8Array([
-  0x7f, 0x3e, 0x9c, 0x2a,
-  0x8b, 0x5d, 0x1f, 0x4e,
-  0x6a, 0x9c, 0x3b, 0x7d,
-  0x2e, 0x5f, 0x8a, 0x1c,
-  0x4b, 0x6d, 0x9e, 0x2f,
-  0x5a, 0x8c, 0x1b, 0x4d,
-  0x7e, 0x9f, 0x2a, 0x5c,
-  0x8b, 0x1d, 0x4e, 0x7f,
-]);
+let activeSessionToken = '';
 
-let activeSessionToken: string = '';
+export interface StreamServerOption {
+  name: string;
+  language: string;
+  type: string;
+  url: string;
+}
+
+export interface StreamSubtitleTrack {
+  lang: string;
+  label: string;
+  url: string;
+}
+
+export interface StreamEmbedOption {
+  name: string;
+  url: string;
+  dubbed?: boolean;
+}
+
+export interface EnrichedTmdbDetails {
+  tmdbId: number;
+  imdbId: string;
+  isTv: boolean;
+  title: string;
+  synopsis: string;
+  rating: number;
+  runtimeMinutes: number;
+  genres: string[];
+  backdrop: string;
+  cast: string[];
+  director: string;
+  seasons: Array<{
+    seasonNumber: number;
+    title: string;
+    episodeCount: number;
+    isDefault: boolean;
+  }>;
+  episodes: Array<{
+    season: number;
+    number: number;
+    title: string;
+    synopsis: string;
+    durationMinutes: number;
+    thumbnail: string;
+  }>;
+}
+
+export interface ResolvedPlaybackResult {
+  success: boolean;
+  tmdbId: number | null;
+  imdbId: string;
+  isTv: boolean;
+  season: number;
+  episode: number;
+  streamUrl: string;
+  hasPortugueseAudio?: boolean;
+  servers: StreamServerOption[];
+  subtitles: StreamSubtitleTrack[];
+  embedUrls: StreamEmbedOption[];
+  details: EnrichedTmdbDetails | null;
+}
+
+const playbackCache = new Map<string, ResolvedPlaybackResult>();
+const detailCache = new Map<string, EnrichedTmdbDetails | null>();
 
 function buildHeaderSignature(deviceId: string, curTime: string): string {
   return CryptoJS.MD5(SECRET_SIGN_KEY + deviceId + curTime).toString().toUpperCase();
@@ -71,6 +122,17 @@ function parseServerResponse(rawText: string): any {
   }
 }
 
+function makeStableSlugId(title: string, year?: number): string {
+  const slug = (title || 'item')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+  return `stream-${slug || 'media'}${year ? `-${year}` : ''}`;
+}
+
 /**
  * Resolves media artwork to working HTTPS CDN domains.
  */
@@ -85,100 +147,110 @@ export function resolveMediaImageUrl(raw: string | undefined): string {
 }
 
 /**
- * Decrypts stream payload using Web Crypto API (AES-256-GCM).
+ * Resolves real HLS 1080p stream + subtitles + TMDB metadata via our server-side API (/api/stream).
+ * Runs server-side (Vercel Serverless / Vite middleware), avoiding browser CORS blocks completely.
  */
-export async function decryptStreamPayload(payload: string): Promise<string | null> {
+export async function resolveStreamingPlayback(params: {
+  title: string;
+  isTv: boolean;
+  year?: number;
+  tmdbId?: number;
+  season?: number;
+  episode?: number;
+}): Promise<ResolvedPlaybackResult | null> {
+  const cacheKey = `${params.title}|${params.tmdbId || ''}|${params.isTv}|${params.season || 1}|${params.episode || 1}`;
+  const cached = playbackCache.get(cacheKey);
+  if (cached && (cached.streamUrl || cached.embedUrls.length > 0)) {
+    return cached;
+  }
+
   try {
-    const clean = payload.trim().replace(/-/g, '+').replace(/_/g, '/');
-    const pad = clean.length % 4;
-    const padded = pad > 0 ? clean + '='.repeat(4 - pad) : clean;
-    const binStr = atob(padded);
-    const bytes = new Uint8Array(binStr.length);
-    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-    if (bytes.length < 28) return null;
+    const qs = new URLSearchParams({
+      mode: 'play',
+      title: params.title,
+      isTv: String(Boolean(params.isTv)),
+      season: String(params.season || 1),
+      episode: String(params.episode || 1),
+    });
+    if (params.year) qs.set('year', String(params.year));
+    if (params.tmdbId) qs.set('tmdbId', String(params.tmdbId));
 
-    const nonce = bytes.slice(0, 12);
-    const ciphertext = bytes.slice(12, bytes.length - 16);
-    const authTag = bytes.slice(bytes.length - 16);
+    const res = await fetch(`/api/stream?${qs.toString()}`, {
+      signal: AbortSignal.timeout(12000),
+    });
 
-    const cipherWithTag = new Uint8Array(ciphertext.length + authTag.length);
-    cipherWithTag.set(ciphertext, 0);
-    cipherWithTag.set(authTag, ciphertext.length);
+    if (!res.ok) return null;
+    const data = (await res.json()) as ResolvedPlaybackResult;
+    if (data && (data.streamUrl || (data.embedUrls && data.embedUrls.length > 0))) {
+      playbackCache.set(cacheKey, data);
+    }
+    return data;
+  } catch (err) {
+    console.warn('resolveStreamingPlayback error:', err);
+    return null;
+  }
+}
 
-    const key = await window.crypto.subtle.importKey(
-      'raw',
-      STREAM_DECRYPT_KEY,
-      { name: 'AES-GCM' },
-      false,
-      ['decrypt']
-    );
-    const decryptedBuffer = await window.crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: nonce, tagLength: 128 },
-      key,
-      cipherWithTag
-    );
-    const url = new TextDecoder().decode(decryptedBuffer).trim();
-    return url.startsWith('http://') || url.startsWith('https://') ? url : null;
+/**
+ * Fetches enriched metadata, real seasons, and real episodes via /api/stream?mode=detail.
+ */
+export async function fetchStreamingDetails(params: {
+  title: string;
+  isTv: boolean;
+  year?: number;
+  tmdbId?: number;
+  season?: number;
+}): Promise<EnrichedTmdbDetails | null> {
+  const cacheKey = `detail|${params.title}|${params.tmdbId || ''}|${params.isTv}|${params.season || 1}`;
+  if (detailCache.has(cacheKey)) {
+    return detailCache.get(cacheKey) ?? null;
+  }
+
+  try {
+    const qs = new URLSearchParams({
+      mode: 'detail',
+      title: params.title,
+      isTv: String(Boolean(params.isTv)),
+      season: String(params.season || 1),
+    });
+    if (params.year) qs.set('year', String(params.year));
+    if (params.tmdbId) qs.set('tmdbId', String(params.tmdbId));
+
+    const res = await fetch(`/api/stream?${qs.toString()}`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const details = (data?.details as EnrichedTmdbDetails) || null;
+    detailCache.set(cacheKey, details);
+    return details;
   } catch {
     return null;
   }
 }
 
 /**
- * Resolves direct HLS (.m3u8) stream from Vidrock engine as fallback.
+ * Legacy helper kept for compatibility - routes through our server-side /api/stream endpoint.
  */
 export async function resolveStreamViaEngine(
   mediaId: number,
   isTv: boolean,
   season: number = 1,
-  episode: number = 1
+  episode: number = 1,
+  titleName: string = ''
 ): Promise<string | null> {
-  if (!mediaId || mediaId <= 0) return null;
-
-  const apiUrl = isTv
-    ? `${STREAM_ENGINE_BASE}/api/tv/${mediaId}/${season}/${episode}`
-    : `${STREAM_ENGINE_BASE}/api/movie/${mediaId}`;
-
-  try {
-    const res = await fetch(apiUrl, {
-      headers: {
-        'Accept': 'application/json, text/plain, */*',
-        'X-Requested-With': 'XMLHttpRequest',
-      },
-    });
-
-    if (!res.ok) return null;
-    const data = await res.json();
-    const candidateUrls: string[] = [];
-
-    const priorityKeys = ['Atlas', 'Astra', 'Orion', 'Nova', 'Luna', 'Lyra', 'Solara'];
-    for (const key of priorityKeys) {
-      const sourceObj = data[key];
-      if (sourceObj && typeof sourceObj.url === 'string') {
-        const dec = await decryptStreamPayload(sourceObj.url);
-        if (dec) candidateUrls.push(dec);
-      }
-    }
-
-    for (const key of Object.keys(data)) {
-      if (!priorityKeys.includes(key)) {
-        const sourceObj = data[key];
-        if (sourceObj && typeof sourceObj.url === 'string') {
-          const dec = await decryptStreamPayload(sourceObj.url);
-          if (dec) candidateUrls.push(dec);
-        }
-      }
-    }
-
-    const chosen = candidateUrls.find((u) => u.includes('.m3u8')) || candidateUrls[0] || null;
-    return chosen;
-  } catch {
-    return null;
-  }
+  const res = await resolveStreamingPlayback({
+    title: titleName,
+    isTv,
+    tmdbId: mediaId > 0 ? mediaId : undefined,
+    season,
+    episode,
+  });
+  return res?.streamUrl || null;
 }
 
 /**
- * Initializes session token with FilmBR streaming backend.
+ * Initializes session token with the catalog backend.
  */
 export async function initStreamingSession(): Promise<string> {
   if (activeSessionToken) return activeSessionToken;
@@ -188,6 +260,7 @@ export async function initStreamingSession(): Promise<string> {
 
     const res = await fetch(`${API_BASE_URL}/api/public/init`, {
       method: 'POST',
+      signal: AbortSignal.timeout(3000),
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         'app_id': APP_CLIENT_ID,
@@ -219,13 +292,36 @@ export async function initStreamingSession(): Promise<string> {
       }
     }
   } catch (e) {
-    console.error('FilmBR session init error:', e);
+    console.warn('Streaming session init warning:', e);
   }
   return '';
 }
 
+function buildApiHeaders(curTime: string, sign: string, token: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/x-www-form-urlencoded',
+    'app_id': APP_CLIENT_ID,
+    'package_name': PACKAGE_IDENTIFIER,
+    'version': CLIENT_VERSION,
+    'sys_platform': '2',
+    'mob_mfr': 'samsung',
+    'mobmodel': 'SM-G998B',
+    'sysrelease': '13',
+    'device_id': CLIENT_DEVICE_ID,
+    'cur_time': curTime,
+    'sign': sign,
+    'channel_code': 'filmbr_1001',
+    'androidid': CLIENT_DEVICE_ID,
+    'is_vvv': '0',
+    'is_language': 'pt',
+    'is_display': 'GMT-03:00',
+  };
+  if (token) headers['token'] = token;
+  return headers;
+}
+
 /**
- * Fetches VOD Details, Seasons, Episodes and Stream URLs directly from FilmBR /api/vod/info_new.
+ * Fetches VOD Details, Seasons, Episodes and Stream URLs from backend when available.
  */
 export async function fetchVodInfo(
   vodId: string,
@@ -242,7 +338,7 @@ export async function fetchVodInfo(
   episodes: Episode[];
 } | null> {
   const cleanId = vodId.replace(/^stream-/, '').replace(/^filmbr-/, '').trim();
-  if (!cleanId) return null;
+  if (!cleanId || !/^\d+$/.test(cleanId)) return null;
 
   const token = await initStreamingSession();
   try {
@@ -260,18 +356,8 @@ export async function fetchVodInfo(
 
     const res = await fetch(`${API_BASE_URL}/api/vod/info_new`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'app_id': APP_CLIENT_ID,
-        'package_name': PACKAGE_IDENTIFIER,
-        'version': CLIENT_VERSION,
-        'sys_platform': '2',
-        'device_id': CLIENT_DEVICE_ID,
-        'cur_time': curTime,
-        'sign': sign,
-        'channel_code': 'filmbr_1001',
-        'androidid': CLIENT_DEVICE_ID,
-      },
+      signal: AbortSignal.timeout(2000),
+      headers: buildApiHeaders(curTime, sign, token),
       body: bodyParams.toString(),
     });
 
@@ -288,7 +374,6 @@ export async function fetchVodInfo(
         const rating = parseFloat(vodInfo.vod_douban_score || '8.5');
         const posterUrl = resolveMediaImageUrl(vodInfo.vod_pic || vodInfo.coverUrl);
 
-        // Audio options
         const audioOptions: StreamingAudioOption[] = [];
         if (Array.isArray(vodInfo.audio_type_option)) {
           vodInfo.audio_type_option.forEach((opt: any) => {
@@ -299,7 +384,6 @@ export async function fetchVodInfo(
           });
         }
 
-        // Seasons info
         const seasons: StreamingSeason[] = [];
         if (Array.isArray(vodInfo.series_info)) {
           vodInfo.series_info.forEach((s: any, idx: number) => {
@@ -312,7 +396,6 @@ export async function fetchVodInfo(
           });
         }
 
-        // Episodes collection
         const episodes: Episode[] = [];
         let directStream = vodInfo.orginal_url || vodInfo.vod_url || vodInfo.down_url || '';
 
@@ -326,10 +409,10 @@ export async function fetchVodInfo(
               id: `stream-${cleanId}-s1-e${epNum}`,
               season: 1,
               number: epNum,
-              title: ep.title || ep.name || `Episódio ${epNum}`,
+              title: ep.title || ep.name || `Episodio ${epNum}`,
               durationSeconds: 2700,
               durationLabel: '45m',
-              synopsis: `Episódio ${epNum} em qualidade 4K HDR.`,
+              synopsis: `Episodio ${epNum} em qualidade Full HD.`,
               thumbnail: posterUrl,
               subtitles: [],
               streamUrl: epUrl,
@@ -353,8 +436,8 @@ export async function fetchVodInfo(
         };
       }
     }
-  } catch (err) {
-    console.error('fetchVodInfo error:', err);
+  } catch {
+    // Expected when native P2P daemon is absent in web environment; caller falls back to /api/stream
   }
   return null;
 }
@@ -364,11 +447,16 @@ export async function fetchVodInfo(
  */
 export async function fetchStreamingCatalogFromNeon(): Promise<StreamingTitle[]> {
   try {
-    const neonUrl = (import.meta.env.VITE_NEON_SQL_URL as string) || 'https://ep-soft-band-bdimjp4k.c-8.us-east-2.aws.neon.tech/sql';
-    const connStr = (import.meta.env.VITE_NEON_DATABASE_URL as string) || 'postgresql://neondb_owner:npg_W1lmtVg4qKnL@ep-soft-band-bdimjp4k.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require';
+    const neonUrl =
+      (import.meta.env.VITE_NEON_SQL_URL as string) ||
+      'https://ep-soft-band-bdimjp4k.c-8.us-east-2.aws.neon.tech/sql';
+    const connStr =
+      (import.meta.env.VITE_NEON_DATABASE_URL as string) ||
+      'postgresql://neondb_owner:npg_W1lmtVg4qKnL@ep-soft-band-bdimjp4k.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require';
 
     const res = await fetch(neonUrl, {
       method: 'POST',
+      signal: AbortSignal.timeout(6000),
       headers: {
         'Content-Type': 'application/json',
         'Neon-Connection-String': connStr,
@@ -376,9 +464,9 @@ export async function fetchStreamingCatalogFromNeon(): Promise<StreamingTitle[]>
       body: JSON.stringify({
         query: `SELECT id, title, type, year, maturity, rating, quality, synopsis, hero_image, card_image, duration_label, is_hero_featured
                 FROM play_streaming_catalog
-                WHERE id NOT LIKE '%-ep%'
+                WHERE id NOT LIKE '%-ep%' AND id IS NOT NULL AND id != 'stream-undefined'
                 ORDER BY is_hero_featured DESC, updated_at DESC
-                LIMIT 150;`,
+                LIMIT 200;`,
       }),
     });
 
@@ -386,16 +474,32 @@ export async function fetchStreamingCatalogFromNeon(): Promise<StreamingTitle[]>
       const data = await res.json();
       const rows = data.rows || [];
       if (Array.isArray(rows) && rows.length > 0) {
-        return rows.map((r: any) => {
-          const isSeries = r.type === 'Series' || r.type === 'Animes' || (r.duration_label && r.duration_label.includes('Ep'));
-          const id = r.id.startsWith('stream-') ? r.id : `stream-${r.id.replace(/^filmbr-/, '')}`;
-          const rawVodId = r.id.replace(/^filmbr-/, '').replace(/^stream-/, '');
+        const seenIds = new Set<string>();
+        const parsed: StreamingTitle[] = [];
+
+        for (const r of rows) {
+          if (!r?.title) continue;
+          const isSeries =
+            r.type === 'Series' ||
+            r.type === 'Animes' ||
+            (r.duration_label && r.duration_label.includes('Ep'));
+          const year = parseInt(r.year, 10) || 2026;
+          const rawIdClean = String(r.id || '')
+            .replace(/^filmbr-/, '')
+            .replace(/^stream-/, '')
+            .trim();
+          const id =
+            rawIdClean && rawIdClean !== 'undefined'
+              ? `stream-${rawIdClean}`
+              : makeStableSlugId(r.title, year);
+          if (seenIds.has(id)) continue;
+          seenIds.add(id);
+
           const cardImg = resolveMediaImageUrl(r.card_image);
           const heroImg = resolveMediaImageUrl(r.hero_image || r.card_image);
           const rating = parseFloat(r.rating) || 8.5;
-          const year = parseInt(r.year, 10) || 2026;
 
-          return {
+          parsed.push({
             id,
             title: r.title,
             type: (r.type as StreamingCategory) || (isSeries ? 'Series' : 'Movies'),
@@ -404,7 +508,7 @@ export async function fetchStreamingCatalogFromNeon(): Promise<StreamingTitle[]>
             rating,
             quality: (r.quality as '4K HDR' | 'Full HD') || '4K HDR',
             genres: [r.type || 'Movies'],
-            synopsis: r.synopsis || 'Disponível em alta definição.',
+            synopsis: r.synopsis || 'Disponivel em alta definicao.',
             heroImage: heroImg,
             cardImage: cardImg,
             durationLabel: r.duration_label || (isSeries ? '10 Eps' : '2h 10m'),
@@ -412,12 +516,12 @@ export async function fetchStreamingCatalogFromNeon(): Promise<StreamingTitle[]>
             isHeroFeatured: Boolean(r.is_hero_featured),
             isTrending: true,
             isSeries,
-            seasonsCount: isSeries ? 1 : 1,
+            seasonsCount: 1,
             seasons: isSeries
               ? [
                   {
                     title: 'Temporada 1',
-                    vodId: rawVodId,
+                    vodId: rawIdClean,
                     seasonNumber: 1,
                     isDefault: true,
                   },
@@ -429,17 +533,18 @@ export async function fetchStreamingCatalogFromNeon(): Promise<StreamingTitle[]>
                     id: `${id}-s1-e1`,
                     season: 1,
                     number: 1,
-                    title: 'Episódio 1',
+                    title: 'Episodio 1',
                     durationSeconds: 2700,
                     durationLabel: '45m',
-                    synopsis: `${r.title} - Episódio 1 em 4K HDR.`,
+                    synopsis: `${r.title} - Episodio 1 em alta definicao.`,
                     thumbnail: cardImg,
                     subtitles: [],
                   },
                 ]
               : [],
-          };
-        });
+          });
+        }
+        return parsed;
       }
     }
   } catch (err) {
@@ -449,7 +554,7 @@ export async function fetchStreamingCatalogFromNeon(): Promise<StreamingTitle[]>
 }
 
 /**
- * Searches the live streaming catalog via FilmBR /api/search/result.
+ * Searches the live streaming catalog via /api/search/result.
  */
 export async function searchStreamingCatalog(query: string): Promise<StreamingTitle[]> {
   if (!query || query.trim().length === 0) return [];
@@ -467,39 +572,39 @@ export async function searchStreamingCatalog(query: string): Promise<StreamingTi
 
     const res = await fetch(`${API_BASE_URL}/api/search/result`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'app_id': APP_CLIENT_ID,
-        'package_name': PACKAGE_IDENTIFIER,
-        'version': CLIENT_VERSION,
-        'sys_platform': '2',
-        'device_id': CLIENT_DEVICE_ID,
-        'cur_time': curTime,
-        'sign': sign,
-        'channel_code': 'filmbr_1001',
-        'androidid': CLIENT_DEVICE_ID,
-      },
+      signal: AbortSignal.timeout(5000),
+      headers: buildApiHeaders(curTime, sign, token),
       body: bodyParams.toString(),
     });
 
     if (res.ok) {
       const rawText = await res.text();
       const data = parseServerResponse(rawText) || {};
-      const list = data.result || data.data?.list || [];
+      const list = Array.isArray(data.result)
+        ? data.result
+        : data.result?.list || data.data?.list || [];
       if (Array.isArray(list) && list.length > 0) {
-        return list.map((item: any) => {
-          const isSeries = item.type_pid === 192 || (item.vod_total && item.vod_total > 1);
-          const title = item.vod_name || item.name || 'Título sem nome';
+        const seen = new Set<string>();
+        const results: StreamingTitle[] = [];
+        for (const item of list) {
+          const title = item.vod_name || item.name;
+          if (!title) continue;
+          const isSeries =
+            item.type_pid === 192 ||
+            item.type_pid === 191 ||
+            (item.vod_total && item.vod_total > 1);
           const pic = resolveMediaImageUrl(item.vod_pic || item.pic);
           const year = parseInt(item.vod_year, 10) || 2026;
           const rating = parseFloat(item.vod_douban_score || '8.5');
-          const vodId = String(item.id || item.vod_id);
-          const id = `stream-${vodId}`;
+          const rawVodId = item.id || item.vod_id;
+          const id = rawVodId ? `stream-${rawVodId}` : makeStableSlugId(title, year);
+          if (seen.has(id)) continue;
+          seen.add(id);
 
-          return {
+          results.push({
             id,
             title,
-            type: (isSeries ? 'Series' : 'Movies') as StreamingCategory,
+            type: (item.type_pid === 191 ? 'Animes' : isSeries ? 'Series' : 'Movies') as StreamingCategory,
             year,
             maturity: '14+',
             rating,
@@ -508,18 +613,18 @@ export async function searchStreamingCatalog(query: string): Promise<StreamingTi
             synopsis:
               item.vod_blurb ||
               item.vod_content ||
-              `Com ${item.vod_actor || 'Elenco Oficial'}. Direção de ${item.vod_director || 'Oficial'}.`,
+              `Com ${item.vod_actor || 'Elenco Oficial'}. Direcao de ${item.vod_director || 'Oficial'}.`,
             heroImage: pic,
             cardImage: pic,
             durationLabel: isSeries ? `${item.vod_total || 10} Eps` : '2h 00m',
             durationSeconds: 7200,
             isSeries,
-            seasonsCount: isSeries ? (item.vod_total || 1) : 1,
+            seasonsCount: isSeries ? item.vod_total || 1 : 1,
             seasons: isSeries
               ? [
                   {
                     title: 'Temporada 1',
-                    vodId,
+                    vodId: String(rawVodId || id),
                     seasonNumber: 1,
                     isDefault: true,
                   },
@@ -530,20 +635,21 @@ export async function searchStreamingCatalog(query: string): Promise<StreamingTi
                   id: `${id}-s1-e${i + 1}`,
                   season: 1,
                   number: i + 1,
-                  title: `Episódio ${i + 1}`,
+                  title: `Episodio ${i + 1}`,
                   durationSeconds: 2700,
                   durationLabel: '45m',
-                  synopsis: `Episódio ${i + 1} em qualidade 4K HDR.`,
+                  synopsis: `Episodio ${i + 1} em alta definicao.`,
                   thumbnail: pic,
                   subtitles: [],
                 }))
               : [],
-          };
-        });
+          });
+        }
+        return results;
       }
     }
   } catch (e) {
-    console.error('Search error:', e);
+    console.warn('Search error:', e);
   }
   return [];
 }
@@ -565,18 +671,8 @@ export async function getStreamingChannelTitles(channelId: number = 193): Promis
 
     const res = await fetch(`${API_BASE_URL}/api/channel/get_info`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'app_id': APP_CLIENT_ID,
-        'package_name': PACKAGE_IDENTIFIER,
-        'version': CLIENT_VERSION,
-        'sys_platform': '2',
-        'device_id': CLIENT_DEVICE_ID,
-        'cur_time': curTime,
-        'sign': sign,
-        'channel_code': 'filmbr_1001',
-        'androidid': CLIENT_DEVICE_ID,
-      },
+      signal: AbortSignal.timeout(5000),
+      headers: buildApiHeaders(curTime, sign, token),
       body: bodyParams.toString(),
     });
 
@@ -585,80 +681,95 @@ export async function getStreamingChannelTitles(channelId: number = 193): Promis
       const data = parseServerResponse(rawText) || {};
       const modules = data.result || [];
       const titles: StreamingTitle[] = [];
+      const seen = new Set<string>();
+
+      const pushVodObject = (info: any, bannerPic: string | undefined, isBannerMod: boolean, fallbackId?: any) => {
+        if (!info || !info.vod_name) return;
+        const isSeries =
+          channelId === 192 ||
+          channelId === 191 ||
+          (info.vod_total && info.vod_total > 1) ||
+          info.vod_name.toLowerCase().includes('temporada');
+
+        const category: StreamingCategory =
+          channelId === 191 ? 'Animes' : isSeries ? 'Series' : 'Movies';
+
+        const year = parseInt(info.vod_year, 10) || 2026;
+        const rawVodId = info.id || info.vod_id || fallbackId;
+        const id = rawVodId && String(rawVodId) !== '0'
+          ? `stream-${rawVodId}`
+          : makeStableSlugId(info.vod_name, year);
+
+        if (seen.has(id)) return;
+        seen.add(id);
+
+        const pic = resolveMediaImageUrl(info.vod_pic || bannerPic);
+        const banner = resolveMediaImageUrl(bannerPic || info.vod_pic_slide || info.vod_pic);
+        const score = parseFloat(info.vod_douban_score || '8.5') || 8.5;
+        const totalEps = info.vod_total || (isSeries ? 8 : 1);
+
+        titles.push({
+          id,
+          title: info.vod_name,
+          type: category,
+          year,
+          maturity: '14+',
+          rating: score,
+          quality: '4K HDR',
+          genres: info.vod_tag ? info.vod_tag.split(',').slice(0, 3) : [category],
+          synopsis:
+            info.vod_content ||
+            info.vod_blurb ||
+            `Com ${info.vod_actor || 'Elenco Oficial'}. Direcao de ${info.vod_director || 'Oficial'}.`,
+          heroImage: banner,
+          cardImage: pic,
+          durationLabel: isSeries ? `${totalEps} Eps` : '2h 10m',
+          durationSeconds: 7200,
+          isHeroFeatured: isBannerMod,
+          isTrending: true,
+          seasonsCount: isSeries ? Math.max(1, Math.min(totalEps, 10)) : 1,
+          isSeries,
+          seasons: isSeries
+            ? [
+                {
+                  title: 'Temporada 1',
+                  vodId: String(rawVodId || id),
+                  seasonNumber: 1,
+                  isDefault: true,
+                },
+              ]
+            : [],
+          episodes: isSeries
+            ? Array.from({ length: Math.min(totalEps, 24) }, (_, i) => ({
+                id: `${id}-s1-e${i + 1}`,
+                season: 1,
+                number: i + 1,
+                title: `Episodio ${i + 1}`,
+                durationSeconds: 2700,
+                durationLabel: '45m',
+                synopsis: `Episodio ${i + 1} em qualidade 4K HDR.`,
+                thumbnail: pic,
+                subtitles: [],
+              }))
+            : [],
+        });
+      };
 
       if (Array.isArray(modules)) {
         for (const mod of modules) {
+          const isBannerMod = String(mod.module_name || '').toLowerCase() === 'banner';
           const blocks = mod.block_list || [];
           for (const b of blocks) {
-            const info = b.vod_info;
-            if (!info || !info.vod_name) continue;
-
-            const isSeries =
-              channelId === 192 ||
-              channelId === 191 ||
-              (info.vod_total && info.vod_total > 1) ||
-              info.vod_name.toLowerCase().includes('temporada');
-
-            const category: StreamingCategory =
-              channelId === 191
-                ? 'Animes'
-                : isSeries
-                  ? 'Series'
-                  : 'Movies';
-
-            const rawVodId = String(info.id || b.data_id || b.id);
-            const id = `stream-${rawVodId}`;
-            const pic = resolveMediaImageUrl(info.vod_pic || b.banner_pic);
-            const banner = resolveMediaImageUrl(b.banner_pic || info.vod_pic_slide || info.vod_pic);
-            const year = parseInt(info.vod_year, 10) || 2026;
-            const score = parseFloat(info.vod_douban_score || '8.5');
-            const totalEps = info.vod_total || (isSeries ? 8 : 1);
-
-            titles.push({
-              id,
-              title: info.vod_name,
-              type: category,
-              year,
-              maturity: '14+',
-              rating: score,
-              quality: '4K HDR',
-              genres: info.vod_tag ? info.vod_tag.split(',').slice(0, 3) : [category],
-              synopsis:
-                info.vod_content ||
-                info.vod_blurb ||
-                `Com ${info.vod_actor || 'Elenco Oficial'}. Direção de ${info.vod_director || 'Oficial'}.`,
-              heroImage: banner,
-              cardImage: pic,
-              durationLabel: isSeries ? `${totalEps} Eps` : '2h 10m',
-              durationSeconds: 7200,
-              isHeroFeatured: mod.module_name === 'banner',
-              isTrending: true,
-              seasonsCount: isSeries ? Math.max(1, Math.min(totalEps, 10)) : 1,
-              isSeries,
-              seasons: isSeries
-                ? [
-                    {
-                      title: 'Temporada 1',
-                      vodId: rawVodId,
-                      seasonNumber: 1,
-                      isDefault: true,
-                    },
-                  ]
-                : [],
-              episodes: isSeries
-                ? Array.from({ length: Math.min(totalEps, 24) }, (_, i) => ({
-                    id: `${id}-s1-e${i + 1}`,
-                    season: 1,
-                    number: i + 1,
-                    title: `Episódio ${i + 1}`,
-                    durationSeconds: 2700,
-                    durationLabel: '45m',
-                    synopsis: `Episódio ${i + 1} em qualidade 4K HDR.`,
-                    thumbnail: pic,
-                    subtitles: [],
-                  }))
-                : [],
-            });
+            // Skip external promo banners (jump_type === 3)
+            if (b.jump_type === 3) continue;
+            if (b.vod_info) {
+              pushVodObject(b.vod_info, b.banner_pic, isBannerMod, b.data_id || b.id);
+            }
+            if (Array.isArray(b.vod_list)) {
+              for (const item of b.vod_list) {
+                pushVodObject(item, b.banner_pic, isBannerMod, item.id || item.vod_id);
+              }
+            }
           }
         }
       }
@@ -668,7 +779,7 @@ export async function getStreamingChannelTitles(channelId: number = 193): Promis
       }
     }
   } catch (e) {
-    console.error('Channel error:', e);
+    console.warn('Channel fetch error:', e);
   }
   return [];
 }
@@ -677,19 +788,11 @@ export async function getStreamingChannelTitles(channelId: number = 193): Promis
  * Loads the complete streaming catalog by combining Neon cloud catalog with live channel feed.
  */
 export async function loadFullStreamingCatalog(): Promise<StreamingTitle[]> {
-  // First try Neon database (instant response with 240+ verified titles)
   const neonTitles = await fetchStreamingCatalogFromNeon();
   if (neonTitles.length > 0) {
-    // Background fetch fresh channel highlights
-    getStreamingChannelTitles(193).then((live) => {
-      if (live && live.length > 0) {
-        // Silently refreshed
-      }
-    }).catch(() => {});
     return neonTitles;
   }
 
-  // Fallback to live channel feed
   const liveChannel = await getStreamingChannelTitles(193);
   if (liveChannel.length > 0) {
     return liveChannel;

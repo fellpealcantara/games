@@ -6,7 +6,23 @@
       "destination": "/api/rom?file=$1"
     },
     {
-      "source": "/(.*)",
+      "source": "/api/filmbr/(.*)",
+      "destination": "/api/filmbr?path=$1"
+    },
+    {
+      "source": "/api/stream",
+      "destination": "/api/stream"
+    },
+    {
+      "source": "/api/hls",
+      "destination": "/api/hls"
+    },
+    {
+      "source": "/api/sub",
+      "destination": "/api/sub"
+    },
+    {
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

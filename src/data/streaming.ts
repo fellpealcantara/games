@@ -40,7 +40,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Todos os filmes, séries e animes lançados e em alta no ano de 2026.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-make-it-right-2026-2026",
         "title": "Make It Right 2026",
         "type": "Series",
         "year": 2026,
@@ -59,7 +59,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-magic-knight-rayearth-2026-2026",
         "title": "Magic Knight Rayearth (2026)",
         "type": "Series",
         "year": 2026,
@@ -78,7 +78,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-entre-lobos-2026-so-o-crime-esta-seguro-2026",
         "title": "Entre Lobos 2026 - Só o Crime Está Seguro",
         "type": "Movies",
         "year": 2026,
@@ -97,7 +97,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-implosion-2026-2026",
         "title": "Implosion 2026",
         "type": "Movies",
         "year": 2026,
@@ -116,7 +116,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-2026-disney-legends-awards-ceremony-live-2026",
         "title": "2026 Disney Legends Awards Ceremony Live!",
         "type": "Movies",
         "year": 2026,
@@ -135,7 +135,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-gto-2026-2026",
         "title": "GTO (2026)",
         "type": "Series",
         "year": 2026,
@@ -154,7 +154,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-mlb-home-run-derby-2026-2026",
         "title": "MLB Home Run Derby 2026",
         "type": "Movies",
         "year": 2026,
@@ -173,7 +173,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-para-alem-do-jogo-world-baseball-classic-2026-a--2026",
         "title": "Para Além do Jogo: World Baseball Classic 2026 - A Equipa do Japão",
         "type": "Movies",
         "year": 2026,
@@ -192,7 +192,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-beyond-the-game-samurai-2026-world-baseball-clas-2026",
         "title": "Beyond the Game: Samurai 2026 WORLD BASEBALL CLASSIC",
         "type": "Movies",
         "year": 2026,
@@ -6421,7 +6421,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Ordem cronológica canônica completa de todos os filmes, séries e animações do MCU.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-capitao-america-admiravel-mundo-novo-2025",
         "title": "Capitão América: Admirável Mundo Novo",
         "type": "Movies",
         "year": 2025,
@@ -6440,7 +6440,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-capitao-america-guerra-civil-2016",
         "title": "Capitão América: Guerra Civil",
         "type": "Movies",
         "year": 2016,
@@ -6459,7 +6459,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-capitao-america-o-primeiro-vingador-2011",
         "title": "Capitão América: O Primeiro Vingador",
         "type": "Movies",
         "year": 2011,
@@ -6478,7 +6478,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-capitao-america-o-soldado-invernal-2014",
         "title": "Capitão América: O Soldado Invernal",
         "type": "Movies",
         "year": 2014,
@@ -6497,7 +6497,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-capitao-america-1990",
         "title": "Capitão América",
         "type": "Movies",
         "year": 1990,
@@ -6516,7 +6516,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-capita-marvel-2019",
         "title": "Capitã Marvel",
         "type": "Movies",
         "year": 2019,
@@ -6535,7 +6535,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-de-ferro-2008",
         "title": "Homem de Ferro",
         "type": "Movies",
         "year": 2008,
@@ -6554,7 +6554,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-de-ferro-2-2010",
         "title": "Homem de Ferro 2",
         "type": "Movies",
         "year": 2010,
@@ -6573,7 +6573,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-de-ferro-3-2013",
         "title": "Homem de Ferro 3",
         "type": "Movies",
         "year": 2013,
@@ -6592,7 +6592,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-de-ferro-a-nova-serie-animada-2011",
         "title": "Homem de Ferro: A Nova Série Animada",
         "type": "Series",
         "year": 2011,
@@ -6611,7 +6611,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-de-ferro-e-hulk-super-herois-unidos-2013",
         "title": "Homem de Ferro e Hulk: Super-Herois Unidos",
         "type": "Movies",
         "year": 2013,
@@ -6630,7 +6630,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-de-ferro-1994",
         "title": "Homem de Ferro",
         "type": "Series",
         "year": 1994,
@@ -6649,7 +6649,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-invencivel-homem-de-ferro-2007",
         "title": "O Invencível Homem de Ferro",
         "type": "Movies",
         "year": 2007,
@@ -6668,7 +6668,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-spidey-e-homem-de-ferro-vingadores-unidos-2025",
         "title": "Spidey e Homem de Ferro: Vingadores Unidos!",
         "type": "Movies",
         "year": 2025,
@@ -6687,7 +6687,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-spidey-e-homem-de-ferro-vingadores-em-equipe-2025",
         "title": "Spidey e Homem de Ferro Vingadores em Equipe",
         "type": "Movies",
         "year": 2025,
@@ -6706,7 +6706,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-de-ferro-a-batalha-contra-ezekiel-stane-2013",
         "title": "Homem de Ferro - A Batalha Contra Ezekiel Stane",
         "type": "Movies",
         "year": 2013,
@@ -6725,7 +6725,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-elon-musk-o-verdadeiro-homem-de-ferro-2018",
         "title": "Elon Musk: O Verdadeiro Homem de Ferro",
         "type": "Movies",
         "year": 2018,
@@ -6744,7 +6744,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-de-ferro-e-seus-espetaculares-amigos-2025",
         "title": "Homem De Ferro E Seus Espetaculares Amigos",
         "type": "Series",
         "year": 2025,
@@ -6763,7 +6763,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-incrivel-hulk-2008",
         "title": "O Incrível Hulk",
         "type": "Movies",
         "year": 2008,
@@ -6782,7 +6782,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-incrivel-hulk-1996",
         "title": "O Incrível Hulk",
         "type": "Series",
         "year": 1996,
@@ -6801,7 +6801,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-thor-ragnarok-2017",
         "title": "Thor: Ragnarok",
         "type": "Movies",
         "year": 2017,
@@ -6820,7 +6820,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-thor-o-mundo-sombrio-2013",
         "title": "Thor: O Mundo Sombrio",
         "type": "Movies",
         "year": 2013,
@@ -6839,7 +6839,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-thor-2011",
         "title": "Thor",
         "type": "Movies",
         "year": 2011,
@@ -6858,7 +6858,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-thor-amor-e-trovao-2022",
         "title": "Thor: Amor e Trovão",
         "type": "Movies",
         "year": 2022,
@@ -6877,7 +6877,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-avengers-os-vingadores-2012",
         "title": "The Avengers: Os Vingadores",
         "type": "Movies",
         "year": 2012,
@@ -6896,7 +6896,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-os-vingadores-os-super-herois-mais-poderosos-da--2010",
         "title": "Os Vingadores: Os Super-Heróis Mais Poderosos da Terra",
         "type": "Series",
         "year": 2010,
@@ -6915,7 +6915,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-os-vingadores-unidos-2013",
         "title": "Os Vingadores Unidos",
         "type": "Series",
         "year": 2013,
@@ -6934,7 +6934,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-tango-e-cash-os-vingadores-1989",
         "title": "Tango e Cash: Os Vingadores",
         "type": "Movies",
         "year": 1989,
@@ -6953,7 +6953,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-os-vingadores-confidencial-viuva-negra-e-justice-2014",
         "title": "Os Vingadores Confidencial – Viúva Negra e Justiceiro",
         "type": "Movies",
         "year": 2014,
@@ -6972,7 +6972,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-os-vingadores-1998",
         "title": "Os Vingadores",
         "type": "Movies",
         "year": 1998,
@@ -6991,7 +6991,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-os-vingadores-da-costa-oeste-1999",
         "title": "Os Vingadores da Costa Oeste",
         "type": "Series",
         "year": 1999,
@@ -7010,7 +7010,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-os-vingadores-1961",
         "title": "Os Vingadores",
         "type": "Series",
         "year": 1961,
@@ -7029,7 +7029,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-american-dragons-os-vingadores-1998",
         "title": "American Dragons: Os Vingadores",
         "type": "Movies",
         "year": 1998,
@@ -7048,7 +7048,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-guardioes-da-galaxia-vol-3-2023",
         "title": "Guardiões da Galáxia Vol. 3",
         "type": "Movies",
         "year": 2023,
@@ -7067,7 +7067,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-guardioes-da-galaxia-2014",
         "title": "Guardiões da Galáxia",
         "type": "Movies",
         "year": 2014,
@@ -7086,7 +7086,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-guardioes-da-galaxia-vol-2-2017",
         "title": "Guardiões da Galáxia Vol. 2",
         "type": "Movies",
         "year": 2017,
@@ -7105,7 +7105,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-guardioes-da-galaxia-especial-de-festas-2022",
         "title": "Guardiões da Galáxia: Especial de Festas",
         "type": "Movies",
         "year": 2022,
@@ -7124,7 +7124,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-guardioes-da-galaxia-2015",
         "title": "Guardiões da Galáxia",
         "type": "Series",
         "year": 2015,
@@ -7143,7 +7143,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-vingadores-ultimato-2019",
         "title": "Vingadores: Ultimato",
         "type": "Movies",
         "year": 2019,
@@ -7162,7 +7162,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-vingadores-guerra-infinita-2018",
         "title": "Vingadores: Guerra Infinita",
         "type": "Movies",
         "year": 2018,
@@ -7181,7 +7181,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-vingadores-era-de-ultron-2015",
         "title": "Vingadores: Era de Ultron",
         "type": "Movies",
         "year": 2015,
@@ -7200,7 +7200,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-lego-marvel-super-heroes-vingadores-reunidos-2015",
         "title": "LEGO Marvel Super Heroes: Vingadores Reunidos!",
         "type": "Movies",
         "year": 2015,
@@ -7219,7 +7219,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-aranha-um-novo-dia-2026",
         "title": "Homem-Aranha: Um Novo Dia",
         "type": "Movies",
         "year": 2026,
@@ -7238,7 +7238,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-aranha-sem-volta-para-casa-2021",
         "title": "Homem-Aranha: Sem Volta para Casa",
         "type": "Movies",
         "year": 2021,
@@ -7257,7 +7257,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-aranha-de-volta-ao-lar-2017",
         "title": "Homem-Aranha: De Volta ao Lar",
         "type": "Movies",
         "year": 2017,
@@ -7276,7 +7276,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-aranha-2002",
         "title": "Homem-Aranha",
         "type": "Movies",
         "year": 2002,
@@ -7295,7 +7295,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-espetacular-homem-aranha-2012",
         "title": "O Espetacular Homem-Aranha",
         "type": "Movies",
         "year": 2012,
@@ -7314,7 +7314,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-aranha-longe-de-casa-2019",
         "title": "Homem-Aranha: Longe de Casa",
         "type": "Movies",
         "year": 2019,
@@ -7333,7 +7333,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-aranha-no-aranhaverso-2018",
         "title": "Homem-Aranha: No Aranhaverso",
         "type": "Movies",
         "year": 2018,
@@ -7352,7 +7352,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-espetacular-homem-aranha-2-a-ameaca-de-electro-2014",
         "title": "O Espetacular Homem-Aranha 2 - A Ameaça de Electro",
         "type": "Movies",
         "year": 2014,
@@ -7371,7 +7371,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-aranha-3-2007",
         "title": "Homem-aranha 3",
         "type": "Movies",
         "year": 2007,
@@ -7390,7 +7390,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-aranha-2-2004",
         "title": "Homem-Aranha 2",
         "type": "Movies",
         "year": 2004,
@@ -7409,7 +7409,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-homem-formiga-2015",
         "title": "Homem-Formiga",
         "type": "Movies",
         "year": 2015,
@@ -7428,7 +7428,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-viuva-negra-2021",
         "title": "Viúva Negra",
         "type": "Movies",
         "year": 2021,
@@ -7447,7 +7447,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-misterio-da-viuva-negra-1987",
         "title": "O Mistério da Viúva Negra",
         "type": "Movies",
         "year": 1987,
@@ -7466,7 +7466,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-pantera-negra-wakanda-para-sempre-2022",
         "title": "Pantera Negra: Wakanda para Sempre",
         "type": "Movies",
         "year": 2022,
@@ -7485,7 +7485,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-pantera-negra-2018",
         "title": "Pantera Negra",
         "type": "Movies",
         "year": 2018,
@@ -7504,7 +7504,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-autentica-pantera-negra-2020",
         "title": "Autêntica Pantera Negra",
         "type": "Movies",
         "year": 2020,
@@ -7523,7 +7523,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-doutor-estranho-no-multiverso-da-loucura-2022",
         "title": "Doutor Estranho no Multiverso da Loucura",
         "type": "Movies",
         "year": 2022,
@@ -7542,7 +7542,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-doutor-estranho-2016",
         "title": "Doutor Estranho",
         "type": "Movies",
         "year": 2016,
@@ -7561,7 +7561,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-loki-2021",
         "title": "Loki",
         "type": "Series",
         "year": 2021,
@@ -7580,7 +7580,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-project-loki-2026",
         "title": "Project Loki",
         "type": "Series",
         "year": 2026,
@@ -7599,7 +7599,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-marvel-studios-assembled-the-making-of-loki-seas-2023",
         "title": "Marvel Studios Assembled: The Making of Loki Season 2",
         "type": "Series",
         "year": 2023,
@@ -7618,7 +7618,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-lego-marvel-avengers-loki-em-treinamento-2021",
         "title": "LEGO Marvel Avengers: Loki em Treinamento",
         "type": "Movies",
         "year": 2021,
@@ -7637,7 +7637,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-bom-o-bart-e-o-loki-2021",
         "title": "O Bom, o Bart e o Loki",
         "type": "Movies",
         "year": 2021,
@@ -7656,7 +7656,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-tori-et-lokita-2022",
         "title": "Tori et Lokita",
         "type": "Movies",
         "year": 2022,
@@ -7675,7 +7675,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-what-if-2021",
         "title": "What If...?",
         "type": "Series",
         "year": 2021,
@@ -7694,7 +7694,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-what-if-christmas-2026",
         "title": "What If Christmas",
         "type": "Movies",
         "year": 2026,
@@ -7713,7 +7713,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-what-if-2022",
         "title": "What If",
         "type": "Series",
         "year": 2022,
@@ -7732,7 +7732,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-wandavision-2021",
         "title": "WandaVision",
         "type": "Series",
         "year": 2021,
@@ -7751,7 +7751,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-falcao-e-o-soldado-invernal-2021",
         "title": "Falcão e o Soldado Invernal",
         "type": "Series",
         "year": 2021,
@@ -7770,7 +7770,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-shang-chi-e-a-lenda-dos-dez-aneis-2021",
         "title": "Shang-Chi e a Lenda dos Dez Anéis",
         "type": "Movies",
         "year": 2021,
@@ -7789,7 +7789,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-eternos-2021",
         "title": "Eternos",
         "type": "Movies",
         "year": 2021,
@@ -7808,7 +7808,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-amantes-eternos-2013",
         "title": "Amantes Eternos",
         "type": "Movies",
         "year": 2013,
@@ -7827,7 +7827,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-007-os-diamantes-sao-eternos-1971",
         "title": "007 - Os Diamantes São Eternos",
         "type": "Movies",
         "year": 1971,
@@ -7846,7 +7846,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-eternos-companheiros-2019",
         "title": "Eternos Companheiros",
         "type": "Movies",
         "year": 2019,
@@ -7865,7 +7865,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-gaviao-arqueiro-2021",
         "title": "Gavião Arqueiro",
         "type": "Series",
         "year": 2021,
@@ -7884,7 +7884,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-cavaleiro-da-lua-2022",
         "title": "Cavaleiro da Lua",
         "type": "Series",
         "year": 2022,
@@ -7903,7 +7903,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-mulher-hulk-defensora-de-herois-2022",
         "title": "Mulher-Hulk: Defensora de Heróis",
         "type": "Series",
         "year": 2022,
@@ -7922,7 +7922,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-invasao-secreta-2023",
         "title": "Invasão Secreta",
         "type": "Series",
         "year": 2023,
@@ -7941,7 +7941,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-a-invasao-secreta-1964",
         "title": "A Invasão Secreta",
         "type": "Movies",
         "year": 1964,
@@ -7960,7 +7960,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-as-marvels-2023",
         "title": "As Marvels",
         "type": "Movies",
         "year": 2023,
@@ -7979,7 +7979,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-eco-de-uma-carta-2026",
         "title": "Eco de Uma Carta",
         "type": "Series",
         "year": 2026,
@@ -7998,7 +7998,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-toc-toc-toc-ecos-do-alem-2023",
         "title": "Toc Toc Toc: Ecos do Além",
         "type": "Movies",
         "year": 2023,
@@ -8017,7 +8017,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-eco-2024",
         "title": "Eco",
         "type": "Series",
         "year": 2024,
@@ -8036,7 +8036,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-ecos-do-alem-1999",
         "title": "Ecos do Além",
         "type": "Movies",
         "year": 1999,
@@ -8055,7 +8055,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-economia-domestica-2022",
         "title": "Economia doméstica",
         "type": "Series",
         "year": 2022,
@@ -8074,7 +8074,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-ecos-do-passado-2021",
         "title": "Ecos do Passado",
         "type": "Movies",
         "year": 2021,
@@ -8093,7 +8093,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-a-arte-de-economizar-2022",
         "title": "A Arte de Economizar",
         "type": "Movies",
         "year": 2022,
@@ -8112,7 +8112,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-ultimo-eco-do-dragao-2025",
         "title": "O ULTIMO ECO DO DRAGÃO",
         "type": "Series",
         "year": 2025,
@@ -8131,7 +8131,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-ecos-do-alem-2-2007",
         "title": "Ecos do Além 2",
         "type": "Movies",
         "year": 2007,
@@ -8150,7 +8150,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-ecos-do-mal-2008",
         "title": "Ecos do Mal",
         "type": "Movies",
         "year": 2008,
@@ -8169,7 +8169,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-ecos-de-um-crime-2022",
         "title": "Ecos de um Crime",
         "type": "Movies",
         "year": 2022,
@@ -8188,7 +8188,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-ecos-de-junho-2021",
         "title": "Ecos de Junho",
         "type": "Movies",
         "year": 2021,
@@ -8207,7 +8207,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-deadpool-wolverine-2024",
         "title": "Deadpool & Wolverine",
         "type": "Movies",
         "year": 2024,
@@ -8226,7 +8226,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-agatha-desde-sempre-2024",
         "title": "Agatha Desde Sempre",
         "type": "Series",
         "year": 2024,
@@ -8255,7 +8255,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Ordem cronológica do Universo DC com filmes, séries e animações integradas.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-mulher-maravilha-2017",
         "title": "Mulher-Maravilha",
         "type": "Movies",
         "year": 2017,
@@ -8274,7 +8274,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-mulher-maravilha-1984-2020",
         "title": "Mulher-Maravilha 1984",
         "type": "Movies",
         "year": 2020,
@@ -8293,7 +8293,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-homem-de-aco-2013",
         "title": "O Homem de Aço",
         "type": "Movies",
         "year": 2013,
@@ -8312,7 +8312,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-steel-o-homem-de-aco-1997",
         "title": "Steel - O Homem De Aço",
         "type": "Movies",
         "year": 1997,
@@ -8331,7 +8331,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-esquadrao-suicida-2016",
         "title": "Esquadrão Suicida",
         "type": "Movies",
         "year": 2016,
@@ -8350,7 +8350,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-esquadrao-suicida-2021",
         "title": "O Esquadrão Suicida",
         "type": "Movies",
         "year": 2021,
@@ -8369,7 +8369,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-esquadrao-suicida-acerto-de-contas-2018",
         "title": "Esquadrão Suicida: Acerto de Contas",
         "type": "Movies",
         "year": 2018,
@@ -8388,7 +8388,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-esquadrao-suicida-isekai-2023",
         "title": "Esquadrão Suicida: Isekai",
         "type": "Series",
         "year": 2023,
@@ -8407,7 +8407,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-de-zack-snyder-2021",
         "title": "Liga da Justiça de Zack Snyder",
         "type": "Movies",
         "year": 2021,
@@ -8426,7 +8426,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-2017",
         "title": "Liga da Justiça",
         "type": "Movies",
         "year": 2017,
@@ -8445,7 +8445,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-sem-limites-2004",
         "title": "Liga da Justiça sem Limites",
         "type": "Series",
         "year": 2004,
@@ -8464,7 +8464,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-2001",
         "title": "Liga da Justiça",
         "type": "Series",
         "year": 2001,
@@ -8483,7 +8483,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-sombria-guerra-de-apokolips-2020",
         "title": "Liga da Justiça Sombria: Guerra de Apokolips",
         "type": "Movies",
         "year": 2020,
@@ -8502,7 +8502,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-sombria-2017",
         "title": "Liga da Justiça Sombria",
         "type": "Movies",
         "year": 2017,
@@ -8521,7 +8521,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-vs-jovens-titas-2016",
         "title": "Liga da Justiça vs. Jovens Titãs",
         "type": "Movies",
         "year": 2016,
@@ -8540,7 +8540,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-crise-nas-infinitas-terras-parte-2024",
         "title": "Liga da Justiça: Crise nas Infinitas Terras - Parte Um",
         "type": "Movies",
         "year": 2024,
@@ -8559,7 +8559,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-a-legiao-do-mal-2012",
         "title": "Liga da Justiça: A Legião do Mal",
         "type": "Movies",
         "year": 2012,
@@ -8578,7 +8578,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-ponto-de-ignicao-2013",
         "title": "Liga da Justiça: Ponto de Ignição",
         "type": "Movies",
         "year": 2013,
@@ -8597,7 +8597,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-guerra-2014",
         "title": "Liga da Justiça: Guerra",
         "type": "Movies",
         "year": 2014,
@@ -8616,45 +8616,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
-        "title": "Liga da Justiça: Crise nas Infinitas Terras - Parte Dois",
-        "type": "Movies",
-        "year": 2024,
-        "maturity": "14+",
-        "rating": 7.5,
-        "quality": "4K HDR",
-        "genres": [
-          "Movies"
-        ],
-        "synopsis": "Liga da Justiça: Crise nas Infinitas Terras - Parte Dois disponível em alta definição.",
-        "heroImage": "https://79c08.9ljp.com/img/vod_pic/20240426/a6681d5fe690.jpg",
-        "cardImage": "https://79c08.9ljp.com/img/vod_pic/20240426/a6681d5fe690.jpg",
-        "durationLabel": "Filme · 1h 55m",
-        "durationSeconds": 6900,
-        "isSeries": false,
-        "streamUrl": ""
-      },
-      {
-        "id": "stream-undefined",
-        "title": "Liga da Justiça: Crise nas Infinitas Terras - Parte Três",
-        "type": "Movies",
-        "year": 2024,
-        "maturity": "14+",
-        "rating": 7.5,
-        "quality": "4K HDR",
-        "genres": [
-          "Movies"
-        ],
-        "synopsis": "Liga da Justiça: Crise nas Infinitas Terras - Parte Três disponível em alta definição.",
-        "heroImage": "https://79c08.9ljp.com/img/vod_pic/20240716/a7b46a8150e9.jpg",
-        "cardImage": "https://79c08.9ljp.com/img/vod_pic/20240716/a7b46a8150e9.jpg",
-        "durationLabel": "Filme · 1h 55m",
-        "durationSeconds": 6900,
-        "isSeries": false,
-        "streamUrl": ""
-      },
-      {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-mundo-belico-2023",
         "title": "Liga da Justiça: Mundo Bélico",
         "type": "Movies",
         "year": 2023,
@@ -8673,7 +8635,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-crise-em-duas-terras-2010",
         "title": "Liga da Justiça: Crise em duas Terras",
         "type": "Movies",
         "year": 2010,
@@ -8692,7 +8654,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-lego-combate-cosmico-2016",
         "title": "Liga da Justiça Lego - Combate Cósmico",
         "type": "Movies",
         "year": 2016,
@@ -8711,7 +8673,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-liga-da-justica-os-cinco-fatais-2019",
         "title": "Liga da Justiça: Os Cinco Fatais",
         "type": "Movies",
         "year": 2019,
@@ -8730,7 +8692,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-aquaman-2018",
         "title": "Aquaman",
         "type": "Movies",
         "year": 2018,
@@ -8749,7 +8711,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-aquaman-2-o-reino-perdido-2023",
         "title": "Aquaman 2: O Reino Perdido",
         "type": "Movies",
         "year": 2023,
@@ -8768,7 +8730,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-aquaman-rei-de-atlantida-a-trilogia-animada-2021",
         "title": "Aquaman: Rei de Atlântida: A Trilogia Animada",
         "type": "Series",
         "year": 2021,
@@ -8787,7 +8749,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-lego-dc-super-herois-aquaman-ataque-na-atlantida-2018",
         "title": "LEGO DC Super Heróis - Aquaman: Ataque na Atlântida",
         "type": "Movies",
         "year": 2018,
@@ -8806,7 +8768,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-aquamania-1961",
         "title": "Aquamania",
         "type": "Movies",
         "year": 1961,
@@ -8825,7 +8787,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-shazam-furia-dos-deuses-2023",
         "title": "Shazam! Fúria dos Deuses",
         "type": "Movies",
         "year": 2023,
@@ -8844,7 +8806,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-shazam-2019",
         "title": "Shazam!",
         "type": "Movies",
         "year": 2019,
@@ -8863,7 +8825,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-superman-shazam-the-return-of-black-adam-2010",
         "title": "Superman/Shazam!: The Return of Black Adam",
         "type": "Movies",
         "year": 2010,
@@ -8882,7 +8844,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-lego-dc-shazam-magia-e-monstros-2020",
         "title": "Lego DC Shazam: Magia e Monstros",
         "type": "Movies",
         "year": 2020,
@@ -8901,7 +8863,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-beat-shazam-2017",
         "title": "Beat Shazam",
         "type": "Series",
         "year": 2017,
@@ -8920,7 +8882,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-aves-de-rapina-arlequina-e-sua-emancipacao-fanta-2020",
         "title": "Aves de Rapina: Arlequina e sua Emancipação Fantabulosa",
         "type": "Movies",
         "year": 2020,
@@ -8939,7 +8901,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-pacificador-2022",
         "title": "Pacificador",
         "type": "Series",
         "year": 2022,
@@ -8958,7 +8920,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-pacificador-1997",
         "title": "O Pacificador",
         "type": "Movies",
         "year": 1997,
@@ -8977,7 +8939,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-adao-negro-2022",
         "title": "Adão Negro",
         "type": "Movies",
         "year": 2022,
@@ -8996,7 +8958,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-flash-2014",
         "title": "The Flash",
         "type": "Series",
         "year": 2014,
@@ -9015,7 +8977,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-flash-2023",
         "title": "The Flash",
         "type": "Movies",
         "year": 2023,
@@ -9034,7 +8996,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-lego-dc-comics-super-heroes-the-flash-2018",
         "title": "Lego DC Comics Super Heroes: The Flash",
         "type": "Movies",
         "year": 2018,
@@ -9053,7 +9015,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-ricki-and-the-flash-de-volta-para-casa-2015",
         "title": "Ricki and the Flash: De Volta Para Casa",
         "type": "Movies",
         "year": 2015,
@@ -9072,7 +9034,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-besouro-azul-2023",
         "title": "Besouro Azul",
         "type": "Movies",
         "year": 2023,
@@ -9091,7 +9053,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-batman-vs-dracula-2005",
         "title": "The Batman vs. Dracula",
         "type": "Movies",
         "year": 2005,
@@ -9110,7 +9072,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-pinguim-2024",
         "title": "Pinguim",
         "type": "Series",
         "year": 2024,
@@ -9129,7 +9091,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-happy-feet-o-pinguim-2006",
         "title": "Happy Feet: O Pinguim",
         "type": "Movies",
         "year": 2006,
@@ -9148,7 +9110,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-happy-feet-2-o-pinguim-2011",
         "title": "Happy Feet 2: O Pinguim",
         "type": "Movies",
         "year": 2011,
@@ -9167,7 +9129,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-meu-amigo-pinguim-2024",
         "title": "Meu Amigo Pinguim",
         "type": "Movies",
         "year": 2024,
@@ -9186,7 +9148,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-pororo-o-pequeno-pinguim-2023",
         "title": "Pororo - O Pequeno Pinguim",
         "type": "Series",
         "year": 2023,
@@ -9205,7 +9167,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-coringa-2019",
         "title": "Coringa",
         "type": "Movies",
         "year": 2019,
@@ -9224,7 +9186,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-batman-do-futuro-o-retorno-do-coringa-2000",
         "title": "Batman do Futuro: O Retorno do Coringa",
         "type": "Movies",
         "year": 2000,
@@ -9253,7 +9215,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Ordem cronológica completa dos animes, especiais e filmes canônicos de Dragon Ball.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-super-2015",
         "title": "Dragon Ball Super",
         "type": "Series",
         "year": 2015,
@@ -9272,7 +9234,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-super-beerus-2026",
         "title": "Dragon Ball Super: Beerus",
         "type": "Series",
         "year": 2026,
@@ -9291,7 +9253,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-1996",
         "title": "Dragon Ball Z",
         "type": "Series",
         "year": 1996,
@@ -9310,7 +9272,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-1986",
         "title": "Dragon Ball",
         "type": "Series",
         "year": 1986,
@@ -9329,7 +9291,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-super-broly-2018",
         "title": "Dragon Ball Super: Broly",
         "type": "Movies",
         "year": 2018,
@@ -9348,7 +9310,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-kai-2009",
         "title": "Dragon Ball Kai",
         "type": "Series",
         "year": 2009,
@@ -9367,7 +9329,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-gt-1996",
         "title": "Dragon Ball GT",
         "type": "Series",
         "year": 1996,
@@ -9386,7 +9348,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-a-batalha-dos-deuses-2013",
         "title": "Dragon Ball Z: A Batalha dos Deuses",
         "type": "Movies",
         "year": 2013,
@@ -9405,7 +9367,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-super-dragon-ball-heroes-2018",
         "title": "Super Dragon Ball Heroes",
         "type": "Series",
         "year": 2018,
@@ -9424,7 +9386,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-daima-2024",
         "title": "Dragon Ball Daima",
         "type": "Series",
         "year": 2024,
@@ -9443,7 +9405,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-o-renascimento-de-f-2015",
         "title": "Dragon Ball Z: O Renascimento de F",
         "type": "Movies",
         "year": 2015,
@@ -9462,7 +9424,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-super-super-hero-2022",
         "title": "Dragon Ball Super: Super Hero",
         "type": "Movies",
         "year": 2022,
@@ -9481,7 +9443,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-o-poder-invencivel-1993",
         "title": "Dragon Ball Z: O Poder Invencível",
         "type": "Movies",
         "year": 1993,
@@ -9500,7 +9462,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-a-aventura-mistica-1988",
         "title": "Dragon Ball: A Aventura Mística",
         "type": "Movies",
         "year": 1988,
@@ -9519,7 +9481,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-uma-vinganca-para-freeza-1991",
         "title": "Dragon Ball Z: Uma Vingança para Freeza",
         "type": "Movies",
         "year": 1991,
@@ -9538,7 +9500,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-kai-the-final-chapters-2017",
         "title": "Dragon Ball Z Kai: The Final Chapters",
         "type": "Series",
         "year": 2017,
@@ -9557,7 +9519,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-uma-nova-fusao-1995",
         "title": "Dragon Ball Z: Uma Nova Fusão",
         "type": "Movies",
         "year": 1995,
@@ -9576,7 +9538,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-devolva-me-gohan-1989",
         "title": "Dragon Ball Z: Devolva-me Gohan",
         "type": "Movies",
         "year": 1989,
@@ -9595,7 +9557,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-a-arvore-do-poder-1990",
         "title": "Dragon Ball Z: A Árvore do Poder",
         "type": "Movies",
         "year": 1990,
@@ -9614,7 +9576,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-o-retorno-dos-androides-1992",
         "title": "Dragon Ball Z: O Retorno dos Androides",
         "type": "Movies",
         "year": 1992,
@@ -9633,7 +9595,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-a-batalha-nos-dois-mundos-1993",
         "title": "Dragon Ball Z: A Batalha nos Dois Mundos",
         "type": "Movies",
         "year": 1993,
@@ -9652,7 +9614,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-goku-o-super-saiyajin-1991",
         "title": "Dragon Ball Z: Goku, o Super Saiyajin",
         "type": "Movies",
         "year": 1991,
@@ -9671,7 +9633,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-o-ataque-do-dragao-1995",
         "title": "Dragon Ball Z: O Ataque do Dragão",
         "type": "Movies",
         "year": 1995,
@@ -9690,7 +9652,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-o-combate-final-bio-broly-1994",
         "title": "Dragon Ball Z: O Combate Final, Bio-Broly",
         "type": "Movies",
         "year": 1994,
@@ -9709,7 +9671,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-o-retorno-de-cooler-1992",
         "title": "Dragon Ball Z: O Retorno de Cooler",
         "type": "Movies",
         "year": 1992,
@@ -9728,7 +9690,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-bardock-o-pai-de-goku-1990",
         "title": "Dragon Ball Z: Bardock, o Pai de Goku",
         "type": "Movies",
         "year": 1990,
@@ -9757,7 +9719,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Ordem canônica da saga ninja de Naruto a Boruto.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-shippuden-2007",
         "title": "Naruto Shippuden",
         "type": "Series",
         "year": 2007,
@@ -9776,7 +9738,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-2002",
         "title": "Naruto",
         "type": "Series",
         "year": 2002,
@@ -9795,7 +9757,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-boruto-naruto-next-generations-2017",
         "title": "Boruto: Naruto Next Generations",
         "type": "Series",
         "year": 2017,
@@ -9814,7 +9776,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-boruto-naruto-o-filme-2015",
         "title": "Boruto: Naruto - O Filme",
         "type": "Movies",
         "year": 2015,
@@ -9833,7 +9795,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-last-naruto-o-filme-2014",
         "title": "The Last Naruto: O Filme",
         "type": "Movies",
         "year": 2014,
@@ -9852,7 +9814,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-shippuden-2-vinculos-2008",
         "title": "Naruto Shippuden 2: Vínculos",
         "type": "Movies",
         "year": 2008,
@@ -9871,7 +9833,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-shippuden-5-a-prisao-de-sangue-2011",
         "title": "Naruto Shippuden 5: A Prisão de Sangue",
         "type": "Movies",
         "year": 2011,
@@ -9890,7 +9852,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-shippuden-4-a-torre-perdida-2010",
         "title": "Naruto Shippuden 4: A Torre Perdida",
         "type": "Movies",
         "year": 2010,
@@ -9909,7 +9871,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-shippuden-3-herdeiros-da-vontade-do-fogo-2009",
         "title": "Naruto Shippuden 3: Herdeiros da Vontade do Fogo",
         "type": "Movies",
         "year": 2009,
@@ -9928,7 +9890,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-shippuden-6-o-caminho-ninja-2012",
         "title": "Naruto Shippuden 6: O Caminho Ninja",
         "type": "Movies",
         "year": 2012,
@@ -9947,7 +9909,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-o-filme-guardioes-do-reino-da-lua-crescen-2006",
         "title": "Naruto o Filme: Guardiões do Reino da Lua Crescente",
         "type": "Movies",
         "year": 2006,
@@ -9966,7 +9928,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-o-filme-a-lenda-da-pedra-de-gelel-2005",
         "title": "Naruto o Filme: A Lenda da Pedra de Gelel",
         "type": "Movies",
         "year": 2005,
@@ -9985,7 +9947,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-o-filme-o-confronto-ninja-no-pais-da-neve-2004",
         "title": "Naruto O Filme: O Confronto Ninja no País da Neve",
         "type": "Movies",
         "year": 2004,
@@ -10004,7 +9966,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-shippuden-a-morte-de-naruto-2007",
         "title": "Naruto Shippuden: A Morte de Naruto!",
         "type": "Movies",
         "year": 2007,
@@ -10023,7 +9985,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-naruto-sd-rokku-ri-no-seishun-furu-pawa-ninden-2012",
         "title": "Naruto SD: Rokku Rî no seishun Furu Pawâ ninden",
         "type": "Series",
         "year": 2012,
@@ -10052,7 +10014,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Ordem das sagas canônicas, filmes principais e série live-action de One Piece.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-a-serie-1999",
         "title": "ONE PIECE: A Série",
         "type": "Series",
         "year": 1999,
@@ -10071,7 +10033,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-2026",
         "title": "One Piece",
         "type": "Series",
         "year": 2026,
@@ -10090,7 +10052,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-3d2y-2014",
         "title": "ONE PIECE: 3D2Y",
         "type": "Movies",
         "year": 2014,
@@ -10109,7 +10071,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-film-red-2022",
         "title": "One Piece Film: Red",
         "type": "Movies",
         "year": 2022,
@@ -10128,7 +10090,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-episodio-de-skypiea-2018",
         "title": "One Piece: Episódio de Skypiea",
         "type": "Series",
         "year": 2018,
@@ -10147,7 +10109,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-stampede-2019",
         "title": "One Piece: Stampede",
         "type": "Movies",
         "year": 2019,
@@ -10166,7 +10128,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-lego-one-piece-a-serie-2026",
         "title": "Lego One Piece: A Série",
         "type": "Series",
         "year": 2026,
@@ -10185,7 +10147,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-fan-letter-2024",
         "title": "One Piece Fan Letter",
         "type": "Movies",
         "year": 2024,
@@ -10204,7 +10166,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-gold-o-filme-2016",
         "title": "One Piece Gold: O Filme",
         "type": "Movies",
         "year": 2016,
@@ -10223,7 +10185,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-strong-world-2009",
         "title": "One Piece: Strong World",
         "type": "Movies",
         "year": 2009,
@@ -10242,7 +10204,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-heart-of-gold-2016",
         "title": "One Piece Heart of Gold",
         "type": "Movies",
         "year": 2016,
@@ -10261,7 +10223,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-episodio-do-east-blue-2017",
         "title": "ONE PIECE: Episódio do East Blue",
         "type": "Series",
         "year": 2017,
@@ -10280,7 +10242,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-z-2012",
         "title": "One Piece: Z",
         "type": "Movies",
         "year": 2012,
@@ -10299,7 +10261,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-saga-de-alabasta-2007",
         "title": "One Piece: Saga de Alabasta",
         "type": "Movies",
         "year": 2007,
@@ -10318,7 +10280,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-nejimaki-shima-no-boken-2001",
         "title": "One piece: Nejimaki shima no bôken",
         "type": "Movies",
         "year": 2001,
@@ -10337,7 +10299,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-aventura-em-nebulandia-2015",
         "title": "One Piece - Aventura em Nebulândia",
         "type": "Movies",
         "year": 2015,
@@ -10356,7 +10318,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-3d-mugiwara-cheisu-2011",
         "title": "One Piece 3D: Mugiwara cheisu",
         "type": "Movies",
         "year": 2011,
@@ -10375,7 +10337,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-norowareta-seiken-2004",
         "title": "One piece: Norowareta seiken",
         "type": "Movies",
         "year": 2004,
@@ -10394,7 +10356,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-filme-02-aventura-na-ilha-nejimaki-2001",
         "title": "One Piece Filme 02: Aventura na Ilha Nejimaki",
         "type": "Movies",
         "year": 2001,
@@ -10413,7 +10375,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-filme-06-barao-omatsuri-e-a-ilha-secre-2005",
         "title": "One Piece Filme 06: Barão Omatsuri e a Ilha Secreta",
         "type": "Movies",
         "year": 2005,
@@ -10432,7 +10394,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-filme-07-os-mechas-do-castelo-karakuri-2006",
         "title": "One Piece Filme 07: Os Mechas do Castelo Karakuri!",
         "type": "Movies",
         "year": 2006,
@@ -10451,7 +10413,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-filme-04-aventura-mortal-2003",
         "title": "One Piece Filme 04: Aventura Mortal",
         "type": "Movies",
         "year": 2003,
@@ -10470,7 +10432,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "streamUrl": ""
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-filme-05-a-maldicao-da-espada-sagrada-2004",
         "title": "One Piece Filme 05: A Maldição da Espada Sagrada",
         "type": "Movies",
         "year": 2004,
@@ -10499,7 +10461,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Produções e obras exclusivas da plataforma Netflix.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-stranger-things-2022",
         "title": "Stranger Things",
         "type": "Series",
         "year": 2022,
@@ -10519,7 +10481,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-stranger-things-contos-de-85-2026",
         "title": "Stranger Things: Contos de 85",
         "type": "Series",
         "year": 2026,
@@ -10539,7 +10501,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-universo-de-stranger-things-2017",
         "title": "O Universo de Stranger Things",
         "type": "Series",
         "year": 2017,
@@ -10559,7 +10521,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-last-adventure-the-making-of-stranger-things-2026",
         "title": "One Last Adventure: The Making of Stranger Things 5",
         "type": "Movies",
         "year": 2026,
@@ -10579,7 +10541,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-nos-bastidores-de-stranger-things-a-primeira-som-2025",
         "title": "Nos Bastidores de Stranger Things: A Primeira Sombra",
         "type": "Movies",
         "year": 2025,
@@ -10599,7 +10561,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-wandinha-2025",
         "title": "Wandinha",
         "type": "Series",
         "year": 2025,
@@ -10619,7 +10581,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-round-6-2021",
         "title": "Round 6",
         "type": "Series",
         "year": 2021,
@@ -10639,7 +10601,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-round-6-o-desafio-2025",
         "title": "Round 6: O Desafio",
         "type": "Series",
         "year": 2025,
@@ -10659,7 +10621,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-round-6-o-desafio-making-of-2003",
         "title": "Round 6: O Desafio – Making Of",
         "type": "Movies",
         "year": 2003,
@@ -10679,7 +10641,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-witcher-2019",
         "title": "The Witcher",
         "type": "Series",
         "year": 2019,
@@ -10699,7 +10661,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-witcher-sereias-do-abismo-2025",
         "title": "The Witcher: Sereias do Abismo",
         "type": "Movies",
         "year": 2025,
@@ -10719,7 +10681,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-witcher-lenda-do-lobo-2021",
         "title": "The Witcher: Lenda do Lobo",
         "type": "Movies",
         "year": 2021,
@@ -10739,7 +10701,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-witcher-a-origem-2022",
         "title": "The Witcher: A Origem",
         "type": "Series",
         "year": 2022,
@@ -10759,7 +10721,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-bestiario-de-the-witcher-2020",
         "title": "Bestiário de The Witcher",
         "type": "Series",
         "year": 2020,
@@ -10779,7 +10741,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-os-ratos-uma-historia-de-the-witcher-2025",
         "title": "Os Ratos: Uma História de The Witcher",
         "type": "Movies",
         "year": 2025,
@@ -10799,7 +10761,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-witcher-resumo-da-temporada-1-como-tudo-come-2021",
         "title": "The Witcher: Resumo da Temporada 1: Como Tudo Começou",
         "type": "Series",
         "year": 2021,
@@ -10819,7 +10781,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-witcher-lareira-2021",
         "title": "The Witcher: Lareira",
         "type": "Movies",
         "year": 2021,
@@ -10839,7 +10801,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-witcher-por-dentro-dos-episodios-2020",
         "title": "The Witcher – Por Dentro dos Episódios",
         "type": "Series",
         "year": 2020,
@@ -10859,7 +10821,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-i-m-dating-a-dark-summoner-2026",
         "title": "I'm Dating a Dark Summoner",
         "type": "Series",
         "year": 2026,
@@ -10879,7 +10841,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-tougen-anki-dark-demon-of-paradise-2026",
         "title": "Tougen Anki: Dark Demon of Paradise",
         "type": "Series",
         "year": 2026,
@@ -10899,7 +10861,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dark-2017",
         "title": "Dark",
         "type": "Series",
         "year": 2017,
@@ -10919,7 +10881,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-transformers-dark-of-the-moon-2011",
         "title": "Transformers: Dark of the Moon",
         "type": "Movies",
         "year": 2011,
@@ -10939,7 +10901,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-a-lista-terminal-dark-wolf-2025",
         "title": "A Lista Terminal: Dark Wolf",
         "type": "Series",
         "year": 2025,
@@ -10959,7 +10921,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-donnie-darko-2001",
         "title": "Donnie Darko",
         "type": "Movies",
         "year": 2001,
@@ -10979,7 +10941,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-his-dark-materials-fronteiras-do-universo-2019",
         "title": "His Dark Materials: Fronteiras do Universo",
         "type": "Series",
         "year": 2019,
@@ -10999,7 +10961,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dark-moon-the-blood-altar-2026",
         "title": "DARK MOON: THE BLOOD ALTAR",
         "type": "Series",
         "year": 2026,
@@ -11019,7 +10981,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-his-dark-materials-fronteiras-do-universo-2020",
         "title": "His Dark Materials - Fronteiras do Universo",
         "type": "Series",
         "year": 2020,
@@ -11039,7 +11001,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-black-mirror-2011",
         "title": "Black Mirror",
         "type": "Series",
         "year": 2011,
@@ -11059,7 +11021,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-black-mirror-bandersnatch-2018",
         "title": "Black Mirror: Bandersnatch",
         "type": "Movies",
         "year": 2018,
@@ -11079,7 +11041,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-la-casa-de-papel-2017",
         "title": "La casa de papel",
         "type": "Series",
         "year": 2017,
@@ -11099,7 +11061,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-la-casa-de-papel-coreia-2022",
         "title": "La Casa de Papel: Coreia",
         "type": "Series",
         "year": 2022,
@@ -11119,7 +11081,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-la-casa-de-papel-de-toquio-a-berlim-2021",
         "title": "La casa de papel: De Tóquio a Berlim",
         "type": "Series",
         "year": 2021,
@@ -11139,7 +11101,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-la-casa-de-papel-el-fenomeno-2020",
         "title": "La casa de papel: El fenómeno",
         "type": "Movies",
         "year": 2020,
@@ -11159,7 +11121,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-cobra-kai-2018",
         "title": "Cobra Kai",
         "type": "Series",
         "year": 2018,
@@ -11179,7 +11141,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-cobra-kai-inside-the-dojo-2024",
         "title": "Cobra Kai: Inside the Dojo",
         "type": "Series",
         "year": 2024,
@@ -11199,7 +11161,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-cobra-kai-vi-dentro-do-dojo-2024",
         "title": "Cobra Kai VI: Dentro do Dojo",
         "type": "Series",
         "year": 2024,
@@ -11219,7 +11181,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-cobra-kai-the-afterparty-2021",
         "title": "Cobra Kai - The Afterparty",
         "type": "Movies",
         "year": 2021,
@@ -11239,7 +11201,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-arcane-2021",
         "title": "Arcane",
         "type": "Series",
         "year": 2021,
@@ -11259,7 +11221,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-a-serie-1999",
         "title": "ONE PIECE: A Série",
         "type": "Series",
         "year": 1999,
@@ -11279,7 +11241,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-2026",
         "title": "One Piece",
         "type": "Series",
         "year": 2026,
@@ -11299,7 +11261,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-3d2y-2014",
         "title": "ONE PIECE: 3D2Y",
         "type": "Movies",
         "year": 2014,
@@ -11319,7 +11281,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-film-red-2022",
         "title": "One Piece Film: Red",
         "type": "Movies",
         "year": 2022,
@@ -11339,7 +11301,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-episodio-de-skypiea-2018",
         "title": "One Piece: Episódio de Skypiea",
         "type": "Series",
         "year": 2018,
@@ -11359,7 +11321,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-stampede-2019",
         "title": "One Piece: Stampede",
         "type": "Movies",
         "year": 2019,
@@ -11379,7 +11341,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-lego-one-piece-a-serie-2026",
         "title": "Lego One Piece: A Série",
         "type": "Series",
         "year": 2026,
@@ -11399,7 +11361,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-fan-letter-2024",
         "title": "One Piece Fan Letter",
         "type": "Movies",
         "year": 2024,
@@ -11419,7 +11381,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-gold-o-filme-2016",
         "title": "One Piece Gold: O Filme",
         "type": "Movies",
         "year": 2016,
@@ -11439,7 +11401,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-strong-world-2009",
         "title": "One Piece: Strong World",
         "type": "Movies",
         "year": 2009,
@@ -11459,7 +11421,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-heart-of-gold-2016",
         "title": "One Piece Heart of Gold",
         "type": "Movies",
         "year": 2016,
@@ -11479,7 +11441,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-episodio-do-east-blue-2017",
         "title": "ONE PIECE: Episódio do East Blue",
         "type": "Series",
         "year": 2017,
@@ -11499,7 +11461,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-z-2012",
         "title": "One Piece: Z",
         "type": "Movies",
         "year": 2012,
@@ -11519,7 +11481,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-saga-de-alabasta-2007",
         "title": "One Piece: Saga de Alabasta",
         "type": "Movies",
         "year": 2007,
@@ -11539,7 +11501,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-nejimaki-shima-no-boken-2001",
         "title": "One piece: Nejimaki shima no bôken",
         "type": "Movies",
         "year": 2001,
@@ -11559,7 +11521,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-aventura-em-nebulandia-2015",
         "title": "One Piece - Aventura em Nebulândia",
         "type": "Movies",
         "year": 2015,
@@ -11579,7 +11541,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-3d-mugiwara-cheisu-2011",
         "title": "One Piece 3D: Mugiwara cheisu",
         "type": "Movies",
         "year": 2011,
@@ -11599,7 +11561,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-one-piece-norowareta-seiken-2004",
         "title": "One piece: Norowareta seiken",
         "type": "Movies",
         "year": 2004,
@@ -11619,7 +11581,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-bridgerton-2020",
         "title": "Bridgerton",
         "type": "Series",
         "year": 2020,
@@ -11639,7 +11601,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-rainha-charlotte-uma-historia-bridgerton-2023",
         "title": "Rainha Charlotte: Uma História Bridgerton",
         "type": "Series",
         "year": 2023,
@@ -11659,7 +11621,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-bridgerton-o-podcast-oficial-2026",
         "title": "Bridgerton: O Podcast Oficial",
         "type": "Series",
         "year": 2026,
@@ -11679,7 +11641,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-sandman-2022",
         "title": "Sandman",
         "type": "Series",
         "year": 2022,
@@ -11699,7 +11661,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-sandman-pesadelo-real-2017",
         "title": "Sandman: Pesadelo Real",
         "type": "Movies",
         "year": 2017,
@@ -11719,7 +11681,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-gambito-da-rainha-2020",
         "title": "O Gambito da Rainha",
         "type": "Series",
         "year": 2020,
@@ -11739,7 +11701,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-nos-bastidores-de-o-gambito-da-rainha-2021",
         "title": "Nos Bastidores de O Gambito da Rainha",
         "type": "Movies",
         "year": 2021,
@@ -11759,7 +11721,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-rebel-moon-2023",
         "title": "Rebel Moon",
         "type": "Movies",
         "year": 2023,
@@ -11779,7 +11741,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-creating-a-universe-the-making-of-rebel-moon-2024",
         "title": "Creating a Universe: The Making of Rebel Moon",
         "type": "Movies",
         "year": 2024,
@@ -11799,7 +11761,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-universo-de-rebel-moon-making-of-2024",
         "title": "O Universo de Rebel Moon: Making of",
         "type": "Movies",
         "year": 2024,
@@ -11819,7 +11781,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-irlandes-2019",
         "title": "O Irlandês",
         "type": "Movies",
         "year": 2019,
@@ -11839,7 +11801,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-conversando-sobre-o-irlandes-2019",
         "title": "Conversando sobre O Irlandês",
         "type": "Movies",
         "year": 2019,
@@ -11859,7 +11821,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-cumplices-de-um-resgate-2015",
         "title": "Cúmplices de um Resgate",
         "type": "Series",
         "year": 2015,
@@ -11879,7 +11841,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-resgate-do-soldado-ryan-1998",
         "title": "O Resgate do Soldado Ryan",
         "type": "Movies",
         "year": 1998,
@@ -11899,7 +11861,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-resgate-2-2023",
         "title": "Resgate 2",
         "type": "Movies",
         "year": 2023,
@@ -11919,7 +11881,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-resgate-implacavel-2025",
         "title": "Resgate Implacável",
         "type": "Movies",
         "year": 2025,
@@ -11939,7 +11901,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-matador-missao-resgate-2022",
         "title": "O Matador: Missão Resgate",
         "type": "Movies",
         "year": 2022,
@@ -11959,7 +11921,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-bob-esponja-o-incrivel-resgate-2020",
         "title": "Bob Esponja: O Incrível Resgate",
         "type": "Movies",
         "year": 2020,
@@ -11979,7 +11941,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-aliens-o-resgate-1986",
         "title": "Aliens: O Resgate",
         "type": "Movies",
         "year": 1986,
@@ -11999,7 +11961,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-missao-resgate-2021",
         "title": "Missão Resgate",
         "type": "Movies",
         "year": 2021,
@@ -12019,7 +11981,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-rota-de-fuga-3-o-resgate-2019",
         "title": "Rota de Fuga 3 - o Resgate",
         "type": "Movies",
         "year": 2019,
@@ -12039,7 +12001,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-avioes-2-herois-do-fogo-ao-resgate-2014",
         "title": "Aviões 2: Heróis do Fogo ao Resgate",
         "type": "Movies",
         "year": 2014,
@@ -12059,7 +12021,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-resgate-de-uma-vida-2016",
         "title": "O Resgate De Uma Vida",
         "type": "Movies",
         "year": 2016,
@@ -12079,7 +12041,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-resgate-de-ruby-2022",
         "title": "O Resgate de Ruby",
         "type": "Movies",
         "year": 2022,
@@ -12099,7 +12061,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-preco-de-um-resgate-1996",
         "title": "O Preço de um Resgate",
         "type": "Movies",
         "year": 1996,
@@ -12119,7 +12081,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-prison-break-o-resgate-final-2009",
         "title": "Prison Break: O Resgate Final",
         "type": "Movies",
         "year": 2009,
@@ -12139,7 +12101,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-resgate-em-amsterda-2023",
         "title": "Resgate em Amsterdã",
         "type": "Movies",
         "year": 2023,
@@ -12159,7 +12121,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-resgate-em-alta-velocidade-2013",
         "title": "Resgate em Alta Velocidade",
         "type": "Movies",
         "year": 2013,
@@ -12179,7 +12141,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-resgate-2012",
         "title": "O Resgate",
         "type": "Movies",
         "year": 2012,
@@ -12199,7 +12161,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-resgate-em-malibu-2019",
         "title": "Resgate em Malibu",
         "type": "Movies",
         "year": 2019,
@@ -12219,7 +12181,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Netflix Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-sex-education-2019",
         "title": "Sex Education",
         "type": "Series",
         "year": 2019,
@@ -12249,7 +12211,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Produções e obras exclusivas da plataforma Apple TV+.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-ruptura-2022",
         "title": "Ruptura",
         "type": "Series",
         "year": 2022,
@@ -12269,7 +12231,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-ted-lasso-2026",
         "title": "Ted Lasso",
         "type": "Series",
         "year": 2026,
@@ -12289,7 +12251,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-silo-2026",
         "title": "Silo",
         "type": "Series",
         "year": 2026,
@@ -12309,7 +12271,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-love-of-silom-2026",
         "title": "Love of Silom",
         "type": "Series",
         "year": 2026,
@@ -12329,7 +12291,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-fundacao-2021",
         "title": "Fundação",
         "type": "Series",
         "year": 2021,
@@ -12349,7 +12311,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-morning-show-2019",
         "title": "The Morning Show",
         "type": "Series",
         "year": 2019,
@@ -12369,7 +12331,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-black-bird-2022",
         "title": "Black Bird",
         "type": "Series",
         "year": 2022,
@@ -12389,7 +12351,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-when-black-birds-fly-2015",
         "title": "When Black Birds Fly",
         "type": "Movies",
         "year": 2015,
@@ -12409,7 +12371,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-slow-horses-2022",
         "title": "Slow Horses",
         "type": "Series",
         "year": 2022,
@@ -12429,7 +12391,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-materia-escura-2026",
         "title": "Matéria Escura",
         "type": "Series",
         "year": 2026,
@@ -12449,7 +12411,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-mestres-do-ar-2023",
         "title": "Mestres do Ar",
         "type": "Series",
         "year": 2023,
@@ -12469,7 +12431,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-napoleao-2023",
         "title": "Napoleão",
         "type": "Movies",
         "year": 2023,
@@ -12489,7 +12451,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-napoleao-a-ultima-batalha-do-imperador-2003",
         "title": "Napoleão - A Última Batalha do Imperador",
         "type": "Movies",
         "year": 2003,
@@ -12509,7 +12471,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-napoleao-so-pode-haver-um-2018",
         "title": "Napoleão - Só Pode Haver Um",
         "type": "Movies",
         "year": 2018,
@@ -12529,7 +12491,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Apple TV+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-assassinos-da-lua-das-flores-2023",
         "title": "Assassinos da Lua das Flores",
         "type": "Movies",
         "year": 2023,
@@ -12559,7 +12521,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Produções e obras exclusivas da plataforma HBO Max.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-a-casa-do-dragao-2022",
         "title": "A Casa do Dragão",
         "type": "Series",
         "year": 2022,
@@ -12579,7 +12541,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-house-of-the-dragon-with-asl-2026",
         "title": "House of the Dragon (with ASL)",
         "type": "Series",
         "year": 2026,
@@ -12599,7 +12561,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-house-of-the-dragon-the-house-that-dragons-built-2026",
         "title": "House of the Dragon: The House that Dragons Built",
         "type": "Series",
         "year": 2026,
@@ -12619,7 +12581,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-last-of-us-2023",
         "title": "The Last of Us",
         "type": "Series",
         "year": 2023,
@@ -12639,7 +12601,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-game-of-thrones-2011",
         "title": "Game of Thrones",
         "type": "Series",
         "year": 2011,
@@ -12659,7 +12621,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-game-of-thrones-the-last-watch-2019",
         "title": "Game of Thrones: The Last Watch",
         "type": "Movies",
         "year": 2019,
@@ -12679,7 +12641,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-game-of-thrones-conquest-rebellion-an-animated-h-2017",
         "title": "Game of Thrones Conquest & Rebellion: An Animated History of the Seven Kingdoms",
         "type": "Movies",
         "year": 2017,
@@ -12699,7 +12661,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-game-of-thrones-a-conquista-e-a-rebeliao-2017",
         "title": "Game of Thrones: A Conquista e a Rebelião",
         "type": "Movies",
         "year": 2017,
@@ -12719,7 +12681,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-euphoria-2019",
         "title": "Euphoria",
         "type": "Series",
         "year": 2019,
@@ -12739,7 +12701,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-euphoria-special-2021",
         "title": "Euphoria Special",
         "type": "Series",
         "year": 2021,
@@ -12759,7 +12721,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-euphoria-um-olhar-para-tras-2026",
         "title": "Euphoria: Um Olhar para Trás",
         "type": "Movies",
         "year": 2026,
@@ -12779,7 +12741,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-euphoria-on-the-dance-floor-dancing-with-a-beaut-2019",
         "title": "Euphoria on the Dance Floor: Dancing with a Beautiful Woma",
         "type": "Movies",
         "year": 2019,
@@ -12799,7 +12761,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-succession-2018",
         "title": "Succession",
         "type": "Series",
         "year": 2018,
@@ -12819,7 +12781,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-chernobyl-2019",
         "title": "Chernobyl",
         "type": "Series",
         "year": 2019,
@@ -12839,7 +12801,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-chernobyl-o-filme-2021",
         "title": "Chernobyl: O Filme",
         "type": "Movies",
         "year": 2021,
@@ -12859,7 +12821,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-chernobyl-2012",
         "title": "Chernobyl",
         "type": "Movies",
         "year": 2012,
@@ -12879,7 +12841,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-chernobyl-48-hours-to-escape-2026",
         "title": "Chernobyl: 48 Hours To Escape",
         "type": "Movies",
         "year": 2026,
@@ -12899,7 +12861,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-chernobyl-the-lost-tapes-2022",
         "title": "Chernobyl: The Lost Tapes",
         "type": "Movies",
         "year": 2022,
@@ -12919,7 +12881,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-stalking-chernobyl-exploration-after-apocalypse-2020",
         "title": "Stalking Chernobyl: Exploration After Apocalypse",
         "type": "Movies",
         "year": 2020,
@@ -12939,7 +12901,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-chernobyl-fukushima-living-with-the-legacy-2016",
         "title": "Chernobyl, Fukushima: Living with the Legacy",
         "type": "Movies",
         "year": 2016,
@@ -12959,7 +12921,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-nature-fights-back-in-chernobyl-2010",
         "title": "Nature Fights Back in Chernobyl",
         "type": "Movies",
         "year": 2010,
@@ -12979,7 +12941,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-pinguim-2024",
         "title": "Pinguim",
         "type": "Series",
         "year": 2024,
@@ -12999,7 +12961,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-happy-feet-o-pinguim-2006",
         "title": "Happy Feet: O Pinguim",
         "type": "Movies",
         "year": 2006,
@@ -13019,7 +12981,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-happy-feet-2-o-pinguim-2011",
         "title": "Happy Feet 2: O Pinguim",
         "type": "Movies",
         "year": 2011,
@@ -13039,7 +13001,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-meu-amigo-pinguim-2024",
         "title": "Meu Amigo Pinguim",
         "type": "Movies",
         "year": 2024,
@@ -13059,7 +13021,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-pororo-o-pequeno-pinguim-2023",
         "title": "Pororo - O Pequeno Pinguim",
         "type": "Series",
         "year": 2023,
@@ -13079,7 +13041,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-pacificador-2022",
         "title": "Pacificador",
         "type": "Series",
         "year": 2022,
@@ -13099,7 +13061,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-pacificador-1997",
         "title": "O Pacificador",
         "type": "Movies",
         "year": 1997,
@@ -13119,7 +13081,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-true-detective-2014",
         "title": "True Detective",
         "type": "Series",
         "year": 2014,
@@ -13139,7 +13101,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "HBO Max Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-white-lotus-2021",
         "title": "The White Lotus",
         "type": "Series",
         "year": 2021,
@@ -13169,7 +13131,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Produções e obras exclusivas da plataforma Paramount+.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-marshals-uma-historia-de-yellowstone-2026",
         "title": "Marshals: Uma História de Yellowstone",
         "type": "Series",
         "year": 2026,
@@ -13189,7 +13151,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-yellowstone-2018",
         "title": "Yellowstone",
         "type": "Series",
         "year": 2018,
@@ -13209,7 +13171,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-yellowstone-wardens-2023",
         "title": "Yellowstone Wardens",
         "type": "Series",
         "year": 2023,
@@ -13229,7 +13191,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-wild-yellowstone-2015",
         "title": "Wild Yellowstone",
         "type": "Series",
         "year": 2015,
@@ -13249,7 +13211,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-assassinato-em-yellowstone-2022",
         "title": "Assassinato em Yellowstone",
         "type": "Movies",
         "year": 2022,
@@ -13269,7 +13231,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-yellowstone-one-fifty-2022",
         "title": "Yellowstone: One-Fifty",
         "type": "Series",
         "year": 2022,
@@ -13289,7 +13251,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-halo-2022",
         "title": "Halo",
         "type": "Series",
         "year": 2022,
@@ -13309,7 +13271,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-halo-nightfall-2024",
         "title": "Halo: Nightfall",
         "type": "Series",
         "year": 2024,
@@ -13329,7 +13291,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-halo-4-em-direcao-ao-amanhecer-2012",
         "title": "Halo 4: Em Direção ao Amanhecer",
         "type": "Series",
         "year": 2012,
@@ -13349,7 +13311,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-halo-the-fall-of-reach-2015",
         "title": "Halo: The Fall of Reach",
         "type": "Movies",
         "year": 2015,
@@ -13369,7 +13331,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-halo-4-forward-unto-dawn-2012",
         "title": "Halo 4: Forward Unto Dawn",
         "type": "Movies",
         "year": 2012,
@@ -13389,7 +13351,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-halo-legends-2010",
         "title": "Halo Legends",
         "type": "Series",
         "year": 2010,
@@ -13409,7 +13371,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-halo-nightfall-2014",
         "title": "Halo: Nightfall",
         "type": "Movies",
         "year": 2014,
@@ -13429,7 +13391,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-tulsa-king-2026",
         "title": "Tulsa King",
         "type": "Series",
         "year": 2026,
@@ -13449,7 +13411,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-1923-2022",
         "title": "1923",
         "type": "Series",
         "year": 2022,
@@ -13469,7 +13431,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-1883-2021",
         "title": "1883",
         "type": "Series",
         "year": 2021,
@@ -13489,7 +13451,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-knuckles-2024",
         "title": "Knuckles",
         "type": "Series",
         "year": 2024,
@@ -13509,7 +13471,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Paramount+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-operacao-lioness-2023",
         "title": "Operação Lioness",
         "type": "Series",
         "year": 2023,
@@ -13539,7 +13501,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Produções e obras exclusivas da plataforma Disney+.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-the-mandalorian-2023",
         "title": "The Mandalorian",
         "type": "Series",
         "year": 2023,
@@ -13559,7 +13521,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-lego-star-wars-the-mandalorian-2026",
         "title": "LEGO Star Wars: The Mandalorian",
         "type": "Movies",
         "year": 2026,
@@ -13579,7 +13541,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-nos-bastidores-the-mandalorian-2020",
         "title": "Nos Bastidores: The Mandalorian",
         "type": "Series",
         "year": 2020,
@@ -13599,7 +13561,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-loki-2021",
         "title": "Loki",
         "type": "Series",
         "year": 2021,
@@ -13619,7 +13581,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-project-loki-2026",
         "title": "Project Loki",
         "type": "Series",
         "year": 2026,
@@ -13639,7 +13601,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-marvel-studios-assembled-the-making-of-loki-seas-2023",
         "title": "Marvel Studios Assembled: The Making of Loki Season 2",
         "type": "Series",
         "year": 2023,
@@ -13659,7 +13621,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-lego-marvel-avengers-loki-em-treinamento-2021",
         "title": "LEGO Marvel Avengers: Loki em Treinamento",
         "type": "Movies",
         "year": 2021,
@@ -13679,7 +13641,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-bom-o-bart-e-o-loki-2021",
         "title": "O Bom, o Bart e o Loki",
         "type": "Movies",
         "year": 2021,
@@ -13699,7 +13661,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-tori-et-lokita-2022",
         "title": "Tori et Lokita",
         "type": "Movies",
         "year": 2022,
@@ -13719,7 +13681,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-wandavision-2021",
         "title": "WandaVision",
         "type": "Series",
         "year": 2021,
@@ -13739,7 +13701,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-percy-jackson-and-the-olympians-2026",
         "title": "Percy Jackson and the Olympians",
         "type": "Series",
         "year": 2026,
@@ -13759,7 +13721,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-percy-jackson-e-os-olimpianos-2025",
         "title": "Percy Jackson e os Olimpianos",
         "type": "Series",
         "year": 2025,
@@ -13779,7 +13741,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-percy-jackson-e-o-ladrao-de-raios-2010",
         "title": "Percy Jackson e o Ladrão de Raios",
         "type": "Movies",
         "year": 2010,
@@ -13799,7 +13761,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-percy-jackson-e-o-mar-de-monstros-2013",
         "title": "Percy Jackson e o Mar de Monstros",
         "type": "Movies",
         "year": 2013,
@@ -13819,7 +13781,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-jornada-do-heroi-os-bastidores-do-percy-jackson--2024",
         "title": "Jornada do Herói: Os Bastidores do Percy Jackson e os Olimpianos",
         "type": "Movies",
         "year": 2024,
@@ -13839,7 +13801,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-ahsoka-2023",
         "title": "Ahsoka",
         "type": "Series",
         "year": 2023,
@@ -13859,7 +13821,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-ahsoka-sabine-s-loth-cat-2023",
         "title": "Ahsoka: Sabine's Loth-Cat",
         "type": "Movies",
         "year": 2023,
@@ -13879,7 +13841,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-andor-2022",
         "title": "Andor",
         "type": "Series",
         "year": 2022,
@@ -13899,7 +13861,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-urso-2022",
         "title": "O Urso",
         "type": "Series",
         "year": 2022,
@@ -13919,7 +13881,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-masha-e-o-urso-cancoes-para-criancas-2012",
         "title": "Masha e o Urso: Canções para Crianças",
         "type": "Series",
         "year": 2012,
@@ -13939,7 +13901,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-urso-do-po-branco-2023",
         "title": "O Urso do Pó Branco",
         "type": "Movies",
         "year": 2023,
@@ -13959,7 +13921,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-pequeno-urso-polar-2001",
         "title": "O Pequeno Urso Polar",
         "type": "Movies",
         "year": 2001,
@@ -13979,7 +13941,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-urso-1988",
         "title": "O Urso",
         "type": "Movies",
         "year": 1988,
@@ -13999,7 +13961,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-rick-and-morty-samurai-shogun-2020",
         "title": "Rick and Morty: Samurai & Shogun",
         "type": "Movies",
         "year": 2020,
@@ -14019,7 +13981,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-shogun-s-ninja-2025",
         "title": "SHOGUN'S NINJA",
         "type": "Movies",
         "year": 2025,
@@ -14039,7 +14001,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-fuun-ishin-dai-shogun-2014",
         "title": "Fuun Ishin Dai Shogun",
         "type": "Series",
         "year": 2014,
@@ -14059,7 +14021,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Disney+ Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-cavaleiro-da-lua-2022",
         "title": "Cavaleiro da Lua",
         "type": "Series",
         "year": 2022,
@@ -14089,7 +14051,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
     "aiReason": "Produções e obras exclusivas da plataforma Prime Video.",
     "items": [
       {
-        "id": "stream-undefined",
+        "id": "stream-the-boys-2019",
         "title": "The Boys",
         "type": "Series",
         "year": 2019,
@@ -14109,7 +14071,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-boys-presents-diabolical-2022",
         "title": "The Boys Presents: Diabolical",
         "type": "Series",
         "year": 2022,
@@ -14129,7 +14091,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-the-boys-in-the-band-2020",
         "title": "The Boys in the Band",
         "type": "Movies",
         "year": 2020,
@@ -14149,7 +14111,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-senhor-dos-aneis-os-aneis-de-poder-2022",
         "title": "O Senhor dos Anéis: Os Anéis de Poder",
         "type": "Series",
         "year": 2022,
@@ -14169,7 +14131,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-fallout-2024",
         "title": "Fallout",
         "type": "Series",
         "year": 2024,
@@ -14189,7 +14151,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-missao-impossivel-efeito-fallout-2018",
         "title": "Missão: Impossível - Efeito Fallout",
         "type": "Movies",
         "year": 2018,
@@ -14209,7 +14171,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-cesium-fallout-2024",
         "title": "Cesium Fallout",
         "type": "Movies",
         "year": 2024,
@@ -14229,7 +14191,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-thirst-trap-the-fame-the-fantasy-the-fallout-2025",
         "title": "Thirst Trap: The Fame. The Fantasy. The Fallout.",
         "type": "Series",
         "year": 2025,
@@ -14249,7 +14211,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-invencivel-2026",
         "title": "Invencível",
         "type": "Series",
         "year": 2026,
@@ -14269,7 +14231,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-minha-habilidade-unica-me-deixa-invencivel-no-ni-2023",
         "title": "Minha Habilidade Única Me Deixa Invencível no Nível 1",
         "type": "Series",
         "year": 2023,
@@ -14289,7 +14251,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-baki-dou-o-samurai-invencivel-2026",
         "title": "Baki-Dou: O Samurai Invencível",
         "type": "Series",
         "year": 2026,
@@ -14309,7 +14271,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-amor-invencivel-2023",
         "title": "O Amor Invencível",
         "type": "Series",
         "year": 2023,
@@ -14329,7 +14291,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-dragon-ball-z-o-poder-invencivel-1993",
         "title": "Dragon Ball Z: O Poder Invencível",
         "type": "Movies",
         "year": 1993,
@@ -14349,7 +14311,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-mestre-invencivel-1978",
         "title": "O Mestre Invencível",
         "type": "Movies",
         "year": 1978,
@@ -14369,7 +14331,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-a-lenda-do-mestre-invencivel-2-2000",
         "title": "A Lenda do Mestre Invencível 2",
         "type": "Movies",
         "year": 2000,
@@ -14389,7 +14351,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-invencivel-2014",
         "title": "Invencível",
         "type": "Movies",
         "year": 2014,
@@ -14409,7 +14371,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-invencivel-homem-de-ferro-2007",
         "title": "O Invencível Homem de Ferro",
         "type": "Movies",
         "year": 2007,
@@ -14429,7 +14391,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-o-invencivel-2006",
         "title": "O Invencível",
         "type": "Movies",
         "year": 2006,
@@ -14449,7 +14411,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-invencivel-caminho-da-redencao-2018",
         "title": "Invencível: Caminho da Redenção",
         "type": "Movies",
         "year": 2018,
@@ -14469,7 +14431,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-comecei-como-um-frango-e-evolui-ate-ser-invenciv-2026",
         "title": "Comecei como um Frango e Evoluí até Ser Invencível",
         "type": "Movies",
         "year": 2026,
@@ -14489,7 +14451,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-seu-amor-e-invencivel-2026",
         "title": "Seu amor é invencível",
         "type": "Series",
         "year": 2026,
@@ -14509,7 +14471,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-reacher-2022",
         "title": "Reacher",
         "type": "Series",
         "year": 2022,
@@ -14529,7 +14491,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-jack-reacher-o-ultimo-tiro-2012",
         "title": "Jack Reacher: O Último Tiro",
         "type": "Movies",
         "year": 2012,
@@ -14549,7 +14511,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-jack-reacher-sem-retorno-2016",
         "title": "Jack Reacher: Sem Retorno",
         "type": "Movies",
         "year": 2016,
@@ -14569,7 +14531,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-a-roda-do-tempo-2021",
         "title": "A Roda do Tempo",
         "type": "Series",
         "year": 2021,
@@ -14589,7 +14551,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-iceman-a-roda-do-tempo-2014",
         "title": "Iceman: A Roda do Tempo",
         "type": "Movies",
         "year": 2014,
@@ -14609,7 +14571,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-jack-ryan-2018",
         "title": "Jack Ryan",
         "type": "Series",
         "year": 2018,
@@ -14629,7 +14591,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-operacao-sombra-jack-ryan-2014",
         "title": "Operação Sombra: Jack Ryan",
         "type": "Movies",
         "year": 2014,
@@ -14649,7 +14611,7 @@ export const STREAM_HOME_SECTIONS: StreamSection[] = [
         "originPlatform": "Prime Video Originais"
       },
       {
-        "id": "stream-undefined",
+        "id": "stream-tom-clancy-s-jack-ryan-ghost-war-2026",
         "title": "Tom Clancy's Jack Ryan: Ghost War",
         "type": "Movies",
         "year": 2026,
@@ -92079,7 +92041,7 @@ export const STREAMING_CATALOG: StreamingTitle[] = [
     ]
   },
   {
-    "id": "stream-undefined",
+    "id": "stream-capitao-america-guerra-civil-2016",
     "title": "Capitão América: Guerra Civil",
     "type": "Movies",
     "year": 2016,

@@ -1,58 +1,88 @@
-import https from 'node:https';
+export const config = {
+  runtime: 'edge',
+};
 
-export default async function handler(req, res) {
-  // Global CORS headers for EmulatorJS and browser fetch
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', '*');
-  res.setHeader('Access-Control-Expose-Headers', 'Content-Length, Content-Type');
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+  'Access-Control-Allow-Headers': 'Range, Content-Type, Accept',
+  'Access-Control-Expose-Headers': 'Content-Length, Content-Type, Content-Range, Accept-Ranges, ETag',
+};
 
+export default async function handler(req) {
   if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
-  const file = req.query.file || (req.url ? req.url.replace(/^\/api\/roms?\/?/, '').split('?')[0] : '');
-  if (!file) {
-    return res.status(400).json({ error: 'Missing file parameter' });
-  }
+  try {
+    const reqUrl = new URL(req.url);
+    const fileParam =
+      reqUrl.searchParams.get('file') ||
+      reqUrl.pathname.replace(/^\/api\/roms?\/?/, '');
 
-  const cleanFile = Array.isArray(file) ? file.join('/') : file.replace(/^\/+/, '');
-  const targetUrl = `https://github.com/fellpealcantara/games/releases/download/${cleanFile}`;
-
-  function fetchWithRedirect(url, redirectCount = 0) {
-    if (redirectCount > 5) {
-      return res.status(500).json({ error: 'Too many redirects' });
+    const cleanFile = String(fileParam || '').replace(/^\/+/, '');
+    if (!cleanFile || cleanFile.includes('..')) {
+      return new Response(JSON.stringify({ error: 'Invalid or missing file parameter' }), {
+        status: 400,
+        headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+      });
     }
 
-    https
-      .get(url, { headers: { 'User-Agent': 'PlayEntertainmentPlatform/1.0' } }, (remoteRes) => {
-        if (remoteRes.statusCode === 301 || remoteRes.statusCode === 302) {
-          const redirectUrl = remoteRes.headers.location;
-          if (!redirectUrl) {
-            return res.status(500).json({ error: 'Redirect without location' });
-          }
-          return fetchWithRedirect(redirectUrl, redirectCount + 1);
-        }
+    const targetUrl = `https://github.com/fellpealcantara/games/releases/download/${cleanFile}`;
+    const upstreamHeaders = new Headers({
+      'User-Agent': 'PlayEntertainmentPlatform/2.0',
+    });
 
-        if (remoteRes.statusCode !== 200) {
-          return res
-            .status(remoteRes.statusCode || 500)
-            .json({ error: `Upstream returned status ${remoteRes.statusCode}` });
-        }
+    const rangeHeader = req.headers.get('range');
+    if (rangeHeader) {
+      upstreamHeaders.set('Range', rangeHeader);
+    }
 
-        res.setHeader('Content-Type', remoteRes.headers['content-type'] || 'application/octet-stream');
-        if (remoteRes.headers['content-length']) {
-          res.setHeader('Content-Length', remoteRes.headers['content-length']);
-        }
-        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        res.status(200);
+    const upstreamRes = await fetch(targetUrl, {
+      method: req.method === 'HEAD' ? 'HEAD' : 'GET',
+      headers: upstreamHeaders,
+      redirect: 'follow',
+    });
 
-        remoteRes.pipe(res);
-      })
-      .on('error', (err) => {
-        res.status(500).json({ error: err.message });
-      });
+    if (!upstreamRes.ok && upstreamRes.status !== 206) {
+      return new Response(
+        JSON.stringify({ error: `Upstream returned status ${upstreamRes.status}` }),
+        {
+          status: upstreamRes.status,
+          headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    const outHeaders = new Headers(CORS_HEADERS);
+    const copyKeys = [
+      'content-type',
+      'content-length',
+      'content-range',
+      'accept-ranges',
+      'etag',
+      'last-modified',
+    ];
+    for (const key of copyKeys) {
+      const val = upstreamRes.headers.get(key);
+      if (val) outHeaders.set(key, val);
+    }
+    if (!outHeaders.has('content-type')) {
+      outHeaders.set('content-type', 'application/octet-stream');
+    }
+    if (!outHeaders.has('accept-ranges')) {
+      outHeaders.set('accept-ranges', 'bytes');
+    }
+    outHeaders.set('Cache-Control', 'public, max-age=31536000, immutable');
+
+    return new Response(req.method === 'HEAD' ? null : upstreamRes.body, {
+      status: upstreamRes.status,
+      headers: outHeaders,
+    });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err?.message || 'ROM proxy error' }), {
+      status: 500,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+    });
   }
-
-  fetchWithRedirect(targetUrl);
 }

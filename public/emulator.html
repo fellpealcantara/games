@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Play Emulator Host</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    #emulator-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      overflow: hidden;
+    }
+    #emulatorjs-player {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    /* Retro CRT Scanline overlay */
+    #shader-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+    }
+    #shader-overlay.crt {
+      display: block;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+        radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+      background-size: 100% 3px, 100% 100%;
+    }
+    #shader-overlay.lcd {
+      display: block;
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.14) 1px, transparent 1px);
+      background-size: 3px 3px;
+    }
+  </style>
+</head>
+<body>
+  <div id="emulator-shell">
+    <div id="emulatorjs-player"></div>
+    <div id="shader-overlay"></div>
+  </div>
+
+  <script>
+    (function () {
+      let booted = false;
+
+      // Prevent arrow keys and spacebar from scrolling parent page
+      window.addEventListener('keydown', function (e) {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', ' '].includes(e.key)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      function uint8ToBase64(u8) {
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < u8.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, u8.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function base64ToUint8(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      function bootEmulator(cfg) {
+        if (booted) return;
+        booted = true;
+
+        window.EJS_player = '#emulatorjs-player';
+        window.EJS_core = cfg.core || 'psx';
+        // Preserve real file extension (.zip, .pbp, .chd, .bin) via File object so EmulatorJS properly extracts archives and detects PS1 disc formats!
+        if (cfg.romBlob) {
+          window.EJS_gameUrl = new File([cfg.romBlob], cfg.fileName || 'game.bin', {
+            type: 'application/octet-stream',
+          });
+        } else {
+          window.EJS_gameUrl = cfg.romUrl;
+        }
+        window.EJS_gameName = cfg.gameName || 'Play Game';
+        window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+        window.EJS_startOnLoaded = true;
+        window.EJS_fullscreenOnLoad = false;
+        window.EJS_language = 'pt-BR';
+        window.EJS_color = '#E5192B';
+        window.EJS_backgroundColor = '#000000';
+        window.EJS_threads = false;
+        window.EJS_AdUrl = '';
+        window.EJS_Buttons = {
+          playPause: true,
+          restart: true,
+          mute: true,
+          settings: true,
+          fullscreen: true,
+          saveState: true,
+          loadState: true,
+          screenRecord: false,
+          gamepad: true,
+          cheat: true,
+          volume: true,
+          saveSavFiles: true,
+          loadSavFiles: true,
+          quickSave: true,
+          quickLoad: true,
+          screenshot: true,
+          cacheManager: false,
+        };
+
+        if (cfg.biosUrl) {
+          window.EJS_biosUrl = cfg.biosUrl;
+        }
+
+        window.EJS_onGameStart = function () {
+          window.parent.postMessage({ type: 'EJS_STARTED' }, '*');
+        };
+
+        window.EJS_ready = function () {
+          window.parent.postMessage({ type: 'EJS_READY' }, '*');
+        };
+
+        const script = document.createElement('script');
+        script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+        script.async = true;
+        script.onerror = function () {
+          window.parent.postMessage({
+            type: 'EJS_ERROR',
+            message: 'Nao foi possivel carregar o motor WebAssembly (CDN EmulatorJS).'
+          }, '*');
+        };
+        document.body.appendChild(script);
+      }
+
+      window.addEventListener('message', function (event) {
+        const msg = event.data;
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'EJS_BOOT') {
+          bootEmulator(msg.payload || {});
+          return;
+        }
+
+        if (msg.type === 'EJS_SHADER') {
+          const overlay = document.getElementById('shader-overlay');
+          if (overlay) {
+            overlay.className = msg.shader === 'crt' ? 'crt' : msg.shader === 'lcd' ? 'lcd' : '';
+          }
+          return;
+        }
+
+        const emu = window.EJS_emulator;
+        if (!emu) return;
+
+        if (msg.type === 'EJS_MUTE') {
+          try {
+            if (typeof emu.setVolume === 'function') {
+              emu.setVolume(msg.muted ? 0 : 1);
+            }
+          } catch (e) {}
+          return;
+        }
+
+        if (msg.type === 'EJS_RESTART') {
+          try {
+            if (emu.gameManager && typeof emu.gameManager.restart === 'function') {
+              emu.gameManager.restart();
+            }
+          } catch (e) {}
+          return;
+        }
+
+        if (msg.type === 'EJS_FAST_FORWARD') {
+          try {
+            if (typeof emu.toggleFastForward === 'function') {
+              emu.toggleFastForward(Boolean(msg.enabled));
+            }
+          } catch (e) {}
+          return;
+        }
+
+        if (msg.type === 'EJS_GET_STATE') {
+          try {
+            if (emu.gameManager && typeof emu.gameManager.getState === 'function') {
+              const raw = emu.gameManager.getState();
+              if (raw) {
+                const u8 = raw instanceof Uint8Array ? raw : new Uint8Array(raw);
+                window.parent.postMessage({
+                  type: 'EJS_STATE_DATA',
+                  requestId: msg.requestId,
+                  data: uint8ToBase64(u8),
+                }, '*');
+                return;
+              }
+            }
+          } catch (e) {}
+          window.parent.postMessage({
+            type: 'EJS_STATE_DATA',
+            requestId: msg.requestId,
+            data: null,
+          }, '*');
+          return;
+        }
+
+        if (msg.type === 'EJS_LOAD_STATE') {
+          try {
+            if (emu.gameManager && typeof emu.gameManager.loadState === 'function' && msg.data) {
+              const u8 = base64ToUint8(msg.data);
+              emu.gameManager.loadState(u8);
+              window.parent.postMessage({ type: 'EJS_LOAD_OK' }, '*');
+              return;
+            }
+          } catch (e) {}
+          window.parent.postMessage({ type: 'EJS_LOAD_FAIL' }, '*');
+          return;
+        }
+
+        if (msg.type === 'EJS_SCREENSHOT') {
+          try {
+            const canvas = document.querySelector('canvas');
+            if (canvas) {
+              const dataUrl = canvas.toDataURL('image/png');
+              window.parent.postMessage({ type: 'EJS_SCREENSHOT_DATA', dataUrl: dataUrl }, '*');
+            }
+          } catch (e) {}
+          return;
+        }
+      });
+
+      // Notify parent that iframe shell is ready to receive boot config
+      window.parent.postMessage({ type: 'EJS_SHELL_READY' }, '*');
+    })();
+  </script>
+</body>
+</html>

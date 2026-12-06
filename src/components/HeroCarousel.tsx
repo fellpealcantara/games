@@ -3,15 +3,14 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Heart,
   Info,
   Play,
   Plus,
   ThumbsUp,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import type { Game } from '../types/store';
+import { getGameBoxartUrl, getGameHeroUrl } from '../assets/boxarts';
+import { GameCoverArt } from './GameCoverArt';
 
 interface HeroCarouselProps {
   games: Game[];
@@ -26,22 +25,6 @@ interface HeroCarouselProps {
   onSelectGame?: (game: Game) => void;
 }
 
-const GAME_HERO_BACKDROPS: Record<string, string> = {
-  'counter-strike-16': '/src/assets/images/game_cyberpunk_neon_1795288188615.jpg',
-  'resident-evil-3': '/src/assets/images/game_mafia_noir_1795288189928.jpg',
-  'crash-bandicoot-2': '/src/assets/images/game_farcry_tropical_1795288189049.jpg',
-  'castlevania-sotn': '/src/assets/images/game_hogwarts_castle_1795288188979.jpg',
-  'silent-hill-1': '/src/assets/images/game_mafia_noir_1795288189928.jpg',
-  'pokemon-emerald': '/src/assets/images/game_horizon_peaks_1795288188949.jpg',
-  'zelda-four-swords': '/src/assets/images/hero_league_champion_1795288189155.jpg',
-  'bloody-roar-2': '/src/assets/images/hero_league_champion_1795288189155.jpg',
-  'dino-crisis-1': '/src/assets/images/game_farcry_tropical_1795288189049.jpg',
-  'dino-crisis-2': '/src/assets/images/game_farcry_tropical_1795288189049.jpg',
-  'chrono-trigger': '/src/assets/images/hero_league_champion_1795288189155.jpg',
-  'super-metroid': '/src/assets/images/game_cyberpunk_neon_1795288188615.jpg',
-  'super-mario-world': '/src/assets/images/game_horizon_peaks_1795288188949.jpg',
-};
-
 export function HeroCarousel({
   games,
   activeIndex,
@@ -52,17 +35,11 @@ export function HeroCarousel({
   onPrimaryAction,
   onSelectGame,
 }: HeroCarouselProps) {
-  const [isMuted, setIsMuted] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
 
-  if (games.length === 0) return null;
+  const safeIndex = games.length > 0 ? Math.min(Math.max(activeIndex, 0), games.length - 1) : 0;
 
-  const safeIndex = Math.min(Math.max(activeIndex, 0), games.length - 1);
-  const activeGame = games[safeIndex] ?? games[0];
-  const isWishlisted = wishlistIds.includes(activeGame.id);
-  const isInLibrary = libraryIds.includes(activeGame.id);
-
-  // Auto-advance hero slides every 7 seconds (identical to streaming carousel)
+  // ALL HOOKS MUST RUN BEFORE ANY EARLY RETURN (Rules of Hooks)
   useEffect(() => {
     if (isPaused || games.length <= 1) return;
     const timer = window.setInterval(() => {
@@ -71,10 +48,20 @@ export function HeroCarousel({
     return () => window.clearInterval(timer);
   }, [safeIndex, games.length, isPaused, onSelectIndex]);
 
-  const backdropSrc =
-    GAME_HERO_BACKDROPS[activeGame.id] ||
-    activeGame.coverImage ||
-    '/src/assets/images/hero_league_champion_1795288189155.jpg';
+  if (games.length === 0) return null;
+
+  const activeGame = games[safeIndex] ?? games[0];
+  const isWishlisted = wishlistIds.includes(activeGame.id);
+  const isInLibrary = libraryIds.includes(activeGame.id);
+
+  // Use 100% real game artwork (official Steam hero / Libretro snap / official boxart)
+  const realHeroSrc =
+    getGameHeroUrl(activeGame.id) ||
+    getGameBoxartUrl(activeGame.id) ||
+    activeGame.libretroBoxartUrl ||
+    '';
+
+  const isWideHero = activeGame.id === 'counter-strike-16';
 
   const handlePrev = () => {
     onSelectIndex((safeIndex - 1 + games.length) % games.length);
@@ -90,18 +77,24 @@ export function HeroCarousel({
       aria-label="Destaque de Jogos"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="group relative w-full h-[360px] sm:h-[420px] lg:h-[clamp(410px,34vw,510px)] overflow-hidden rounded-[22px] bg-[#141414] border border-white/[0.08] select-none"
+      className="group relative w-full h-[360px] sm:h-[420px] lg:h-[clamp(410px,34vw,510px)] overflow-hidden rounded-[22px] bg-[#111111] border border-white/[0.08] select-none"
     >
-      {/* Background Hero Artwork (Full-Bleed Panoramic identical to streaming) */}
-      <img
-        key={activeGame.id}
-        src={backdropSrc}
-        alt={activeGame.title}
-        referrerPolicy="no-referrer"
-        className="absolute inset-0 h-full w-full object-cover object-center brightness-90"
-      />
+      {/* Background Real Game Artwork (Atmospheric Matte Backdrop) */}
+      {realHeroSrc && (
+        <img
+          key={`bg-${activeGame.id}`}
+          src={realHeroSrc}
+          alt=""
+          referrerPolicy="no-referrer"
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-500 ${
+            isWideHero
+              ? 'brightness-75'
+              : 'scale-110 blur-md opacity-45 brightness-75'
+          }`}
+        />
+      )}
 
-      {/* Cinematic Matte Vignette Gradients (Dark Aesthetic, Zero Glow, Identical to Streaming) */}
+      {/* Cinematic Matte Vignette Gradients */}
       <div
         data-testid="hero-gradient-bottom"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/80 to-transparent"
@@ -110,28 +103,33 @@ export function HeroCarousel({
 
       <div
         data-testid="hero-gradient-left"
-        className="pointer-events-none absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#0A0A0A]/95 via-[#0A0A0A]/60 to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 w-3/4 bg-gradient-to-r from-[#0A0A0A]/95 via-[#0A0A0A]/70 to-transparent"
         aria-hidden="true"
       />
 
-      {/* Top-Right Sound / Audio Toggle (Identical to streaming hero) */}
-      <button
-        type="button"
-        onClick={() => setIsMuted(!isMuted)}
-        aria-label={isMuted ? 'Ativar Áudio do Trailer' : 'Silenciar'}
-        className="absolute top-4 right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white border border-white/15 backdrop-blur-sm transition-colors hover:bg-black/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B]"
-      >
-        {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-      </button>
+      {/* Official Physical Box Art Showcase on Right Side (Sharp & Uncropped) */}
+      <div className="pointer-events-none hidden md:flex absolute right-10 lg:right-16 top-1/2 -translate-y-1/2 z-10 items-center justify-center">
+        <div
+          className={`overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-2xl ${
+            activeGame.console === 'SNES'
+              ? 'w-72 lg:w-84 aspect-[512/357]'
+              : activeGame.console === 'CS16'
+                ? 'w-72 lg:w-84 aspect-[460/215]'
+                : 'w-56 lg:w-72 aspect-square'
+          }`}
+        >
+          <GameCoverArt game={activeGame} className="h-full w-full" />
+        </div>
+      </div>
 
-      {/* Bottom-Left Typography & Actions Block (Identical to Streaming) */}
+      {/* Bottom-Left Typography & Actions Block */}
       <div className="absolute bottom-0 left-0 z-10 max-w-xl px-6 sm:px-9 pb-10 sm:pb-11">
         <div className="text-[11px] font-bold tracking-[0.09em] text-[#FF2A3B]">
           {activeGame.console?.toUpperCase() ?? 'RETRO'} · {activeGame.releaseYear} ·{' '}
-          {activeGame.category.toUpperCase()} · NOTA {activeGame.rating}
+          {activeGame.category.toUpperCase()} · NOTA {activeGame.rating.toFixed(1)}
         </div>
 
-        <h1 className="mt-1.5 text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.08] tracking-tight text-white line-clamp-2">
+        <h1 className="mt-1.5 text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.08] tracking-tight text-white line-clamp-2">
           {activeGame.title}
         </h1>
 
@@ -139,7 +137,7 @@ export function HeroCarousel({
           {activeGame.shortTagline || activeGame.description}
         </p>
 
-        {/* Primary Action Row (Identical Button Structure to Streaming) */}
+        {/* Primary Action Row */}
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -150,14 +148,13 @@ export function HeroCarousel({
             <span>Jogar Agora</span>
           </button>
 
-          {/* Add / In Library Button */}
           <button
             type="button"
             onClick={() => onToggleWishlist(activeGame.id)}
             aria-label={
               isWishlisted
                 ? `Remover ${activeGame.title} da biblioteca`
-                : `Adicionar ${activeGame.title} à biblioteca`
+                : `Adicionar ${activeGame.title} a biblioteca`
             }
             aria-pressed={isWishlisted}
             className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B] ${
@@ -169,7 +166,6 @@ export function HeroCarousel({
             {isWishlisted || isInLibrary ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           </button>
 
-          {/* Like / ThumbsUp Button */}
           <button
             type="button"
             onClick={() => onToggleWishlist(activeGame.id)}
@@ -179,7 +175,6 @@ export function HeroCarousel({
             <ThumbsUp className="h-4 w-4" />
           </button>
 
-          {/* Details Button */}
           {onSelectGame && (
             <button
               type="button"
@@ -206,13 +201,13 @@ export function HeroCarousel({
       <button
         type="button"
         onClick={handleNext}
-        aria-label="Próximo jogo"
+        aria-label="Proximo jogo"
         className="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white/85 hover:text-white hover:bg-black/85 border border-white/15 backdrop-blur-sm transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
       >
         <ChevronRight className="h-5 w-5" />
       </button>
 
-      {/* Slide Pagination Dots (identical to streaming) */}
+      {/* Slide Pagination Dots */}
       <div
         role="tablist"
         aria-label="Slides de jogos em destaque"

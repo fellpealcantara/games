@@ -38,7 +38,7 @@ export function GameCard({
     game.console === 'SNES'
       ? 'aspect-[512/357]'
       : game.console === 'CS16'
-        ? 'aspect-[3/2]'
+        ? 'aspect-[460/215]'
         : 'aspect-square';
 
   const handlePlay = (e: React.MouseEvent) => {
