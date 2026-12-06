@@ -42,6 +42,35 @@ export interface StreamEmbedOption {
   name: string;
   url: string;
   dubbed?: boolean;
+  audioLabel?: string;
+}
+
+/**
+ * Unified series detector so Seasons & Episodes appear consistently across
+ * Movies, Series, Animes, TV-Shows, Novelas, Doramas, and every playback server.
+ */
+export function isStreamingSeries(
+  title: {
+    title?: string;
+    type?: string;
+    isSeries?: boolean;
+    seasonsCount?: number;
+    seasons?: unknown[];
+    episodes?: unknown[];
+  } | null | undefined,
+  apiIsTv?: boolean | null
+): boolean {
+  if (!title) return false;
+  // When TMDB has explicitly verified movie vs TV, trust it unconditionally
+  if (typeof apiIsTv === 'boolean') return apiIsTv;
+  if (title.isSeries) return true;
+  if (title.title && /(?:temporada|season|temp\.?)\s*\d+/i.test(title.title)) return true;
+  if (Array.isArray(title.episodes) && title.episodes.length > 1) return true;
+  if (Array.isArray(title.seasons) && title.seasons.length > 1) return true;
+  if (typeof title.seasonsCount === 'number' && title.seasonsCount > 1) return true;
+  if (title.type === 'Movies') return false;
+  if (title.type && ['Series', 'TV-Shows', 'Animes'].includes(title.type)) return true;
+  return false;
 }
 
 export interface EnrichedTmdbDetails {
@@ -157,8 +186,10 @@ export async function resolveStreamingPlayback(params: {
   tmdbId?: number;
   season?: number;
   episode?: number;
+  pwaFilmbrEndpoint?: string;
 }): Promise<ResolvedPlaybackResult | null> {
-  const cacheKey = `${params.title}|${params.tmdbId || ''}|${params.isTv}|${params.season || 1}|${params.episode || 1}`;
+  const cleanCustomEndpoint = (params.pwaFilmbrEndpoint || '').trim().replace(/\/+$/, '');
+  const cacheKey = `${params.title}|${params.tmdbId || ''}|${params.isTv}|${params.season || 1}|${params.episode || 1}|${cleanCustomEndpoint}`;
   const cached = playbackCache.get(cacheKey);
   if (cached && (cached.streamUrl || cached.embedUrls.length > 0)) {
     return cached;
@@ -169,11 +200,30 @@ export async function resolveStreamingPlayback(params: {
       mode: 'play',
       title: params.title,
       isTv: String(Boolean(params.isTv)),
-      season: String(params.season || 1),
       episode: String(params.episode || 1),
     });
+    // Only send season when known, so the server can auto-detect "Temporada N" from the title
+    if (params.season) qs.set('season', String(params.season));
     if (params.year) qs.set('year', String(params.year));
     if (params.tmdbId) qs.set('tmdbId', String(params.tmdbId));
+
+    // Optional PWA-only official/custom FilmBR endpoint when configured by user
+    if (cleanCustomEndpoint && /^https?:\/\//i.test(cleanCustomEndpoint)) {
+      try {
+        const customRes = await fetch(`${cleanCustomEndpoint}?${qs.toString()}`, {
+          signal: AbortSignal.timeout(7000),
+        });
+        if (customRes.ok) {
+          const customData = (await customRes.json()) as ResolvedPlaybackResult;
+          if (customData && (customData.streamUrl || customData.servers?.length)) {
+            playbackCache.set(cacheKey, customData);
+            return customData;
+          }
+        }
+      } catch {
+        // Fall through silently to standard playback servers
+      }
+    }
 
     const res = await fetch(`/api/stream?${qs.toString()}`, {
       signal: AbortSignal.timeout(12000),

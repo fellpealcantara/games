@@ -5,13 +5,18 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Download,
   Film,
+  HardDrive,
   Info,
+  Loader2,
   Play,
   Plus,
   Search,
+  Smartphone,
   Star,
   ThumbsUp,
+  Trash2,
   Volume2,
   VolumeX,
   X,
@@ -30,6 +35,7 @@ import {
   resolveStreamingPlayback,
 } from '../services/streamingService';
 import { buildDynamicHomeSections } from '../utils/streamingCurator';
+import type { MovieDownloadProgress, OfflineMovieSummary } from '../utils/offlineMovieStore';
 
 interface StreamingHomeViewProps {
   allTitles: StreamingTitle[];
@@ -41,12 +47,19 @@ interface StreamingHomeViewProps {
   myListIds: string[];
   likedIds: string[];
   isSearching?: boolean;
-  onPlayTitle: (title: StreamingTitle, episodeId?: string) => void;
+  suspendPreview?: boolean;
+  isMobileOrPwa?: boolean;
+  offlineMovies?: OfflineMovieSummary[];
+  movieDownloadProgress?: MovieDownloadProgress | null;
+  onPlayTitle: (title: StreamingTitle, episodeId?: string, audioMode?: 'legendado' | 'dublado') => void;
   onSelectTitle: (title: StreamingTitle) => void;
   onToggleMyList: (titleId: string) => void;
   onToggleLike: (titleId: string) => void;
   onResetFilters: () => void;
   onSearchChange?: (val: string) => void;
+  onPlayOfflineMovie?: (movie: OfflineMovieSummary) => void;
+  onDeleteOfflineMovie?: (movieId: string) => void;
+  onCancelMovieDownload?: () => void;
 }
 
 // Fallback preview clips only if a regional banner has no direct HLS source
@@ -67,12 +80,19 @@ export function StreamingHomeView({
   myListIds,
   likedIds,
   isSearching = false,
+  suspendPreview = false,
+  isMobileOrPwa = false,
+  offlineMovies = [],
+  movieDownloadProgress = null,
   onPlayTitle,
   onSelectTitle,
   onToggleMyList,
   onToggleLike,
   onResetFilters,
   onSearchChange,
+  onPlayOfflineMovie,
+  onDeleteOfflineMovie,
+  onCancelMovieDownload,
 }: StreamingHomeViewProps) {
   const heroTitles = allTitles.filter((t) => t.isHeroFeatured);
   const [heroIndex, setHeroIndex] = useState(0);
@@ -102,14 +122,14 @@ export function StreamingHomeView({
     });
   }, [allTitles, watchProgress, myListIds, typeFilter]);
 
-  // Auto-scroll hero carousel every 12 seconds (only when not hovered)
+  // Auto-scroll hero carousel every 12 seconds (only when not hovered and no player/modal open)
   useEffect(() => {
-    if (isPaused || heroTitles.length <= 1) return;
+    if (isPaused || suspendPreview || heroTitles.length <= 1) return;
     const timer = window.setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % heroTitles.length);
     }, 12000);
     return () => window.clearInterval(timer);
-  }, [heroTitles.length, isPaused]);
+  }, [heroTitles.length, isPaused, suspendPreview]);
 
   const handlePrevHero = () => {
     setHeroIndex((prev) => (prev - 1 + heroTitles.length) % heroTitles.length);
@@ -130,7 +150,7 @@ export function StreamingHomeView({
     }
 
     const video = heroVideoRef.current;
-    if (!video || !activeHero) return;
+    if (!video || !activeHero || suspendPreview) return;
 
     video.pause();
 
@@ -237,7 +257,7 @@ export function StreamingHomeView({
       }
       video.pause();
     };
-  }, [activeHero?.id, activeHero?.title, heroIndex]);
+  }, [activeHero?.id, activeHero?.title, heroIndex, suspendPreview]);
 
   // Keep mute state synced without restarting the stream
   useEffect(() => {
@@ -442,6 +462,148 @@ export function StreamingHomeView({
 
   const isFilteredView =
     navSection !== 'home' || typeFilter !== 'All' || searchQuery.trim().length > 0;
+
+  if (navSection === 'downloads') {
+    const totalBytes = offlineMovies.reduce((sum, m) => sum + (m.sizeBytes || 0), 0);
+    return (
+      <section aria-label="Downloads Offline de Filmes" className="space-y-6 pb-8 select-none">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5192B]/15 text-[#FF2A3B]">
+              <HardDrive className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white">Downloads Offline (Filmes)</h1>
+              <p className="mt-0.5 text-xs text-neutral-400">
+                {offlineMovies.length} {offlineMovies.length === 1 ? 'filme salvo' : 'filmes salvos'} ·{' '}
+                {(totalBytes / (1024 * 1024)).toFixed(0)} MB no celular
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="rounded-xl bg-[#1A1A1A] px-4 py-2 text-xs font-semibold text-neutral-200 hover:bg-[#242424]"
+          >
+            Voltar ao Catalogo
+          </button>
+        </div>
+
+        {/* Active Movie Download Progress Card */}
+        {movieDownloadProgress && movieDownloadProgress.percent < 100 && (
+          <div className="rounded-2xl border border-[#E5192B]/35 bg-[#151515] p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-white">
+                <Loader2 className="h-4 w-4 animate-spin text-[#FF2A3B]" />
+                <span>{movieDownloadProgress.status}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-[#FF2A3B] tabular-nums">
+                  {movieDownloadProgress.percent}%
+                </span>
+                {onCancelMovieDownload && (
+                  <button
+                    type="button"
+                    onClick={onCancelMovieDownload}
+                    className="rounded-lg bg-[#242424] px-2.5 py-1 text-[11px] font-semibold text-neutral-200 hover:bg-[#E5192B] hover:text-white"
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#242424]">
+              <div
+                className="h-full rounded-full bg-[#E5192B] transition-all duration-200"
+                style={{ width: `${Math.max(3, movieDownloadProgress.percent)}%` }}
+              />
+            </div>
+            <div className="flex justify-between text-[11px] text-neutral-400 tabular-nums">
+              <span>{(movieDownloadProgress.downloadedBytes / (1024 * 1024)).toFixed(1)} MB baixados</span>
+              <span>
+                {movieDownloadProgress.speedMbps > 0
+                  ? `${movieDownloadProgress.speedMbps.toFixed(1)} MB/s`
+                  : 'Salvando offline'}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {!isMobileOrPwa ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#141414] px-6 py-14 text-center">
+            <Smartphone className="h-10 w-10 text-[#FF2A3B] mb-3" />
+            <p className="text-sm font-bold text-white">Recurso exclusivo para Celular e App PWA</p>
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-neutral-400">
+              Para baixar filmes e assistir offline sem internet, acesse este site pelo navegador do celular ou instale o aplicativo PWA na tela inicial.
+            </p>
+          </div>
+        ) : offlineMovies.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#141414] px-6 py-14 text-center">
+            <Download className="h-10 w-10 text-neutral-500 mb-3" />
+            <p className="text-sm font-bold text-white">Nenhum filme baixado ainda</p>
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-neutral-400">
+              Abra qualquer filme no catalogo e toque em <strong className="text-white">Baixar Filme (Offline)</strong> para assistir mesmo sem internet.
+            </p>
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="mt-4 rounded-xl bg-[#E5192B] px-5 py-2 text-xs font-bold text-white hover:bg-[#FF2436]"
+            >
+              Explorar Filmes
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {offlineMovies.map((movie) => (
+              <div
+                key={movie.id}
+                className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-[#151515] p-3"
+              >
+                <img
+                  src={movie.poster}
+                  alt={movie.title}
+                  referrerPolicy="no-referrer"
+                  className="h-24 w-16 shrink-0 rounded-xl object-cover bg-black"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                      OFFLINE · {movie.qualityLabel}
+                    </span>
+                    <span className="text-[10.5px] text-neutral-400 tabular-nums">
+                      {(movie.sizeBytes / (1024 * 1024)).toFixed(0)} MB
+                    </span>
+                  </div>
+                  <h2 className="mt-1 truncate text-sm font-bold text-white">{movie.title}</h2>
+                  <p className="text-[11px] text-neutral-400">
+                    {movie.year} · {movie.hasPtSubtitle ? 'Legenda PT-BR inclusa' : 'Audio Original'}
+                  </p>
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onPlayOfflineMovie?.(movie)}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#E5192B] px-4 text-xs font-bold text-white hover:bg-[#FF2436]"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-white" />
+                      <span>Assistir Offline</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteOfflineMovie?.(movie.id)}
+                      aria-label={`Remover ${movie.title}`}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-[#242424] text-neutral-300 hover:bg-red-500/20 hover:text-red-300"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   if (isFilteredView) {
     const headingMap: Record<StreamingNavSection, string> = {

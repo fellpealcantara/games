@@ -1,9 +1,10 @@
-import { HelpCircle, Keyboard, Settings, X } from 'lucide-react';
+import { HelpCircle, Keyboard, Settings, Smartphone, X } from 'lucide-react';
 import type { StreamingSettings, SubtitleLang } from '../types/streaming';
 
 interface StreamingSettingsHelpModalProps {
   mode: 'settings' | 'help' | null;
   settings: StreamingSettings;
+  isMobileOrPwa?: boolean;
   onUpdateSettings: (next: StreamingSettings) => void;
   onClose: () => void;
 }
@@ -11,6 +12,7 @@ interface StreamingSettingsHelpModalProps {
 export function StreamingSettingsHelpModal({
   mode,
   settings,
+  isMobileOrPwa = false,
   onUpdateSettings,
   onClose,
 }: StreamingSettingsHelpModalProps) {
@@ -25,7 +27,7 @@ export function StreamingSettingsHelpModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-[22px] border border-white/10 bg-[#141414] p-6 shadow-2xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-white/10 bg-[#141414] p-6 shadow-2xl store-scroll"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
@@ -36,14 +38,14 @@ export function StreamingSettingsHelpModal({
               <HelpCircle className="h-5 w-5 text-[#FF2A3B]" aria-hidden="true" />
             )}
             <h2 id="stream-utility-title" className="text-base font-bold text-white">
-              {mode === 'settings' ? 'Streaming Settings' : 'Streaming Help & Shortcuts'}
+              {mode === 'settings' ? 'Configuracoes de Streaming' : 'Ajuda e Atalhos do Player'}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label="Fechar modal"
             className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -55,16 +57,16 @@ export function StreamingSettingsHelpModal({
             {/* Autoplay Next Episode */}
             <div className="flex items-center justify-between gap-4 rounded-xl bg-[#1C1C1C] p-3.5">
               <div>
-                <div className="text-sm font-semibold text-white">Autoplay next episode</div>
+                <div className="text-sm font-semibold text-white">Proximo episodio automatico</div>
                 <p className="mt-0.5 text-xs text-neutral-400">
-                  Automatically start the next episode when the Up Next countdown finishes.
+                  Inicia automaticamente o proximo episodio ao final da contagem regressiva.
                 </p>
               </div>
               <button
                 type="button"
                 role="switch"
                 aria-checked={settings.autoplayNextEpisode}
-                aria-label="Toggle autoplay next episode"
+                aria-label="Alternar proximo episodio automatico"
                 onClick={() =>
                   onUpdateSettings({
                     ...settings,
@@ -89,7 +91,7 @@ export function StreamingSettingsHelpModal({
                 htmlFor="default-subtitles-select"
                 className="block text-xs font-semibold text-neutral-300"
               >
-                Default subtitles
+                Legenda padrao
               </label>
               <select
                 id="default-subtitles-select"
@@ -102,9 +104,10 @@ export function StreamingSettingsHelpModal({
                 }
                 className="w-full rounded-xl border border-white/10 bg-[#1C1C1C] px-3.5 py-2.5 text-sm text-white focus:border-[#E5192B] focus:outline-none"
               >
-                <option value="pt">Português (BR)</option>
+                <option value="pt">Portugues (BR)</option>
                 <option value="en">English</option>
-                <option value="off">Off</option>
+                <option value="es">Espanol</option>
+                <option value="off">Desativado</option>
               </select>
             </div>
 
@@ -114,7 +117,7 @@ export function StreamingSettingsHelpModal({
                 htmlFor="video-quality-select"
                 className="block text-xs font-semibold text-neutral-300"
               >
-                Preferred video quality
+                Qualidade de video preferida
               </label>
               <select
                 id="video-quality-select"
@@ -129,9 +132,72 @@ export function StreamingSettingsHelpModal({
               >
                 <option value="4K HDR">4K Ultra HD + HDR</option>
                 <option value="1080p">1080p Full HD</option>
-                <option value="Auto">Auto (Adaptive)</option>
+                <option value="Auto">Auto (Adaptativo)</option>
               </select>
             </div>
+
+            {/* PWA-only FilmBR Official/Custom Endpoint Option */}
+            {isMobileOrPwa && (
+              <div className="rounded-2xl border border-white/10 bg-[#191919] p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Smartphone className="h-4 w-4 text-[#FF2A3B]" />
+                    <span className="text-xs font-bold text-white">
+                      Modo PWA · Integracao API FilmBR
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(settings.pwaFilmbrEnabled)}
+                    aria-label="Ativar endpoint FilmBR no PWA"
+                    onClick={() =>
+                      onUpdateSettings({
+                        ...settings,
+                        pwaFilmbrEnabled: !settings.pwaFilmbrEnabled,
+                      })
+                    }
+                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                      settings.pwaFilmbrEnabled ? 'bg-[#E5192B]' : 'bg-[#333333]'
+                    }`}
+                  >
+                    <span
+                      className={`block h-4.5 w-4.5 rounded-full bg-white transition-transform ${
+                        settings.pwaFilmbrEnabled ? 'translate-x-5.5' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <p className="text-[11px] leading-relaxed text-neutral-400">
+                  Catalogo e busca FilmBR ja funcionam automaticamente. Como o PWA roda no navegador, a biblioteca nativa Android do Sonfy nao executa dentro do navegador; caso voce tenha uma URL oficial ou servidor proprio compativel com a API FilmBR, informe abaixo (usado apenas no PWA).
+                </p>
+
+                {settings.pwaFilmbrEnabled && (
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="pwa-filmbr-endpoint"
+                      className="block text-[11px] font-semibold text-neutral-300"
+                    >
+                      URL do Endpoint FilmBR (HTTPS)
+                    </label>
+                    <input
+                      id="pwa-filmbr-endpoint"
+                      type="url"
+                      placeholder="https://seu-servidor-filmbr.exemplo/api/stream"
+                      value={settings.pwaFilmbrEndpoint || ''}
+                      onChange={(e) =>
+                        onUpdateSettings({
+                          ...settings,
+                          pwaFilmbrEndpoint: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-white/10 bg-[#101010] px-3 py-2 text-xs text-white placeholder:text-neutral-600 focus:border-[#E5192B] focus:outline-none"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="flex justify-end pt-2">
               <button
@@ -139,7 +205,7 @@ export function StreamingSettingsHelpModal({
                 onClick={onClose}
                 className="rounded-xl bg-[#E5192B] px-5 py-2 text-xs font-bold text-white hover:bg-[#FF2436]"
               >
-                Done
+                Concluir
               </button>
             </div>
           </div>
@@ -148,23 +214,27 @@ export function StreamingSettingsHelpModal({
             <div className="rounded-xl bg-[#1C1C1C] p-4">
               <div className="flex items-center gap-2 text-xs font-bold text-[#FF2A3B]">
                 <Keyboard className="h-4 w-4" aria-hidden="true" />
-                <span>PLAYER KEYBOARD SHORTCUTS</span>
+                <span>ATALHOS DO PLAYER</span>
               </div>
               <dl className="mt-3 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <dt className="text-neutral-300">Play / Pause</dt>
-                  <dd className="rounded bg-[#2A2A2A] px-2 py-0.5 font-mono text-white">Space</dd>
+                  <dt className="text-neutral-300">Reproduzir / Pausar</dt>
+                  <dd className="rounded bg-[#2A2A2A] px-2 py-0.5 font-mono text-white">Espaco</dd>
                 </div>
                 <div className="flex items-center justify-between">
-                  <dt className="text-neutral-300">Rewind / Forward 10s</dt>
-                  <dd className="rounded bg-[#2A2A2A] px-2 py-0.5 font-mono text-white">← / →</dd>
+                  <dt className="text-neutral-300">Voltar / Avancar 10s</dt>
+                  <dd className="rounded bg-[#2A2A2A] px-2 py-0.5 font-mono text-white">Setas Esq / Dir</dd>
                 </div>
                 <div className="flex items-center justify-between">
-                  <dt className="text-neutral-300">Mute / Unmute</dt>
+                  <dt className="text-neutral-300">Tela Cheia 100%</dt>
+                  <dd className="rounded bg-[#2A2A2A] px-2 py-0.5 font-mono text-white">F</dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt className="text-neutral-300">Mutar / Desmutar</dt>
                   <dd className="rounded bg-[#2A2A2A] px-2 py-0.5 font-mono text-white">M</dd>
                 </div>
                 <div className="flex items-center justify-between">
-                  <dt className="text-neutral-300">Close Player / Drawer</dt>
+                  <dt className="text-neutral-300">Fechar Player / Gaveta</dt>
                   <dd className="rounded bg-[#2A2A2A] px-2 py-0.5 font-mono text-white">Esc</dd>
                 </div>
               </dl>
@@ -172,14 +242,13 @@ export function StreamingSettingsHelpModal({
 
             <div className="space-y-2 text-xs leading-relaxed text-neutral-300">
               <p>
-                <strong className="text-white">Series & Animes:</strong> Click any show card or the{' '}
-                <strong className="text-white">Episodes</strong> button to switch seasons and pick
-                any episode directly.
+                <strong className="text-white">Temporadas e Episodios em Todos os Servidores:</strong>{' '}
+                Use o botao <strong className="text-white">Temporadas e Episodios</strong> no topo do player para alternar qualquer temporada ou episodio mantendo seu servidor escolhido.
               </p>
               <p>
-                <strong className="text-white">Next Episode Prompt:</strong> In the final 12 seconds
-                of an episode, the Up Next card lets you jump right into the next episode or stay
-                to watch credits.
+                <strong className="text-white">Downloads Offline (Celular / PWA):</strong>{' '}
+                No celular ou aplicativo PWA instalado, abra qualquer filme e toque em{' '}
+                <strong className="text-white">Baixar Filme (Offline)</strong> para assistir sem internet.
               </p>
             </div>
 
@@ -189,7 +258,7 @@ export function StreamingSettingsHelpModal({
                 onClick={onClose}
                 className="rounded-xl bg-[#E5192B] px-5 py-2 text-xs font-bold text-white hover:bg-[#FF2436]"
               >
-                Got it
+                Entendi
               </button>
             </div>
           </div>

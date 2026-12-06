@@ -4,8 +4,11 @@ import {
   AlertCircle,
   ArrowLeft,
   Check,
+  Download,
   Gauge,
+  HardDrive,
   ListVideo,
+  Loader2,
   Maximize2,
   Minimize2,
   Pause,
@@ -14,6 +17,7 @@ import {
   RotateCcw,
   RotateCw,
   Server,
+  SkipBack,
   SkipForward,
   Subtitles,
   Volume2,
@@ -34,18 +38,30 @@ import {
 } from '../utils/streamingLogic';
 import {
   fetchStreamingDetails,
+  isStreamingSeries,
   resolveMediaImageUrl,
   resolveStreamingPlayback,
   type StreamEmbedOption,
   type StreamServerOption,
   type StreamSubtitleTrack,
 } from '../services/streamingService';
+import {
+  createOfflineHlsLoader,
+  getOfflineMovie,
+  type MovieDownloadProgress,
+  type OfflineMovieRecord,
+} from '../utils/offlineMovieStore';
 
 interface VideoPlayerModalProps {
   title: StreamingTitle | null;
   episodeId?: string;
   initialTimeSeconds?: number;
+  preferredAudioMode?: 'legendado' | 'dublado';
   settings: StreamingSettings;
+  isMobileOrPwa?: boolean;
+  isMovieDownloaded?: boolean;
+  movieDownloadProgress?: MovieDownloadProgress | null;
+  onStartMovieDownload?: (movie: StreamingTitle) => void;
   onClose: () => void;
   onSelectEpisode: (episodeId: string) => void;
   onProgressUpdate: (
@@ -78,7 +94,12 @@ export function VideoPlayerModal({
   title,
   episodeId,
   initialTimeSeconds = 0,
+  preferredAudioMode = 'legendado',
   settings,
+  isMobileOrPwa = false,
+  isMovieDownloaded = false,
+  movieDownloadProgress = null,
+  onStartMovieDownload,
   onClose,
   onSelectEpisode,
   onProgressUpdate,
@@ -87,7 +108,8 @@ export function VideoPlayerModal({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
 
-  const isSeries = Boolean(title?.isSeries);
+  const [apiIsTv, setApiIsTv] = useState<boolean | undefined>(undefined);
+  const isSeries = isStreamingSeries(title, apiIsTv);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -103,6 +125,12 @@ export function VideoPlayerModal({
   const [subMenuOpen, setSubMenuOpen] = useState(false);
   const [serverMenuOpen, setServerMenuOpen] = useState(false);
   const [hasPtAudioTrack, setHasPtAudioTrack] = useState(false);
+  const [hlsAudioTracks, setHlsAudioTracks] = useState<Array<{ id: number; name: string; lang: string }>>([]);
+  const [activeHlsAudioTrack, setActiveHlsAudioTrack] = useState<number>(-1);
+  const [hlsQualityLevels, setHlsQualityLevels] = useState<Array<{ index: number; height: number }>>([]);
+  const [activeHlsLevel, setActiveHlsLevel] = useState<number>(-1);
+  const [offlineRecord, setOfflineRecord] = useState<OfflineMovieRecord | null>(null);
+  const [isOfflineMode, setIsOfflineMode] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isControlsVisible, setIsControlsVisible] = useState(true);
   const [dismissedUpNextFor, setDismissedUpNextFor] = useState<string | null>(null);
@@ -120,6 +148,21 @@ export function VideoPlayerModal({
   const [dynamicSeasons, setDynamicSeasons] = useState<number[]>([]);
   const [dynamicEpisodes, setDynamicEpisodes] = useState<Episode[]>([]);
   const [reloadNonce, setReloadNonce] = useState(0);
+  // Remembers the server the user picked so it stays selected when switching season/episode
+  const preferredServerRef = useRef<{ kind: 'hls' | 'embed'; name: string } | null>(null);
+
+  // Reset per-title metadata and server preference whenever switching to a different title
+  useEffect(() => {
+    setApiIsTv(undefined);
+    setDynamicSeasons([]);
+    setDynamicEpisodes([]);
+    setOfflineRecord(null);
+    setIsOfflineMode(false);
+    preferredServerRef.current =
+      preferredAudioMode === 'dublado'
+        ? { kind: 'embed', name: 'Servidor BR - Dublado PT-BR' }
+        : null;
+  }, [title?.id, preferredAudioMode]);
 
   const parsedEp = parseSeasonEpisodeFromId(episodeId);
   const [drawerSeason, setDrawerSeason] = useState<number>(parsedEp?.season ?? 1);
@@ -167,6 +210,13 @@ export function VideoPlayerModal({
     }
     return effectiveEpisodes[0];
   }, [title, isSeries, episodeId, effectiveEpisodes, parsedEp]);
+
+  const previousEpisode = useMemo(() => {
+    if (!title || !isSeries || !activeEpisode) return undefined;
+    const idx = effectiveEpisodes.findIndex((e) => e.id === activeEpisode.id);
+    if (idx > 0) return effectiveEpisodes[idx - 1];
+    return undefined;
+  }, [title, isSeries, activeEpisode, effectiveEpisodes]);
 
   const nextEpisode = useMemo(() => {
     if (!title || !isSeries || !activeEpisode) return undefined;
@@ -247,37 +297,81 @@ export function VideoPlayerModal({
     [title, activeEpisode, duration, onProgressUpdate]
   );
 
-  // Resolve real 1080p HLS stream + subtitles via /api/stream
+  // Resolve offline movie (if downloaded on mobile PWA) OR live 1080p HLS stream + subtitles via /api/stream
   useEffect(() => {
     if (!title) return;
 
     let isCancelled = false;
+    const createdSubBlobUrls: string[] = [];
     setIsLoadingStream(true);
     setStreamError(null);
     setActiveEmbedUrl(null);
     setActiveStreamUrl('');
+    setOfflineRecord(null);
+    setIsOfflineMode(false);
     setServers([]);
     setEmbedUrls([]);
     setRemoteSubtitles([]);
+    setHlsAudioTracks([]);
+    setActiveHlsAudioTrack(-1);
+    setHlsQualityLevels([]);
+    setActiveHlsLevel(-1);
     setHasPtAudioTrack(false);
     setActiveServerIdx(0);
     setLoadingMessage('Conectando servidor de streaming Full HD...');
 
     async function loadStream() {
-      const seasonNum = activeEpisode?.season ?? parsedEp?.season ?? 1;
+      const seasonNum = activeEpisode?.season ?? parsedEp?.season;
       const episodeNum = activeEpisode?.number ?? parsedEp?.episode ?? 1;
+      const titleLooksSeries = isStreamingSeries(title);
+
+      // 1. If this is a Movie downloaded offline in the mobile PWA, play 100% locally from IndexedDB!
+      if (!titleLooksSeries) {
+        const offline = await getOfflineMovie(title!.id);
+        if (!isCancelled && offline && offline.segments.length > 0) {
+          const offlineSubs: StreamSubtitleTrack[] = [];
+          if (offline.subtitleVttPt) {
+            const url = URL.createObjectURL(new Blob([offline.subtitleVttPt], { type: 'text/vtt' }));
+            createdSubBlobUrls.push(url);
+            offlineSubs.push({ lang: 'pt', label: 'Portugues (BR)', url });
+          }
+          if (offline.subtitleVttEn) {
+            const url = URL.createObjectURL(new Blob([offline.subtitleVttEn], { type: 'text/vtt' }));
+            createdSubBlobUrls.push(url);
+            offlineSubs.push({ lang: 'en', label: 'English', url });
+          }
+          if (offline.subtitleVttEs) {
+            const url = URL.createObjectURL(new Blob([offline.subtitleVttEs], { type: 'text/vtt' }));
+            createdSubBlobUrls.push(url);
+            offlineSubs.push({ lang: 'es', label: 'Espanol', url });
+          }
+          setOfflineRecord(offline);
+          setIsOfflineMode(true);
+          setRemoteSubtitles(offlineSubs);
+          if (offlineSubs.some((s) => s.lang === 'pt')) setSubtitleLang('pt');
+          setActiveStreamUrl('https://offline.play.local/index.m3u8');
+          setLoadingMessage('Abrindo filme salvo offline...');
+          return;
+        }
+      }
 
       try {
         const result = await resolveStreamingPlayback({
           title: title!.title,
-          isTv: Boolean(title!.isSeries || (title!.episodes && title!.episodes.length > 1)),
+          isTv: titleLooksSeries,
           year: title!.year,
           tmdbId: title!.tmdbId,
           season: seasonNum,
           episode: episodeNum,
+          pwaFilmbrEndpoint:
+            isMobileOrPwa && settings.pwaFilmbrEnabled ? settings.pwaFilmbrEndpoint : undefined,
         });
 
         if (isCancelled) return;
+
+        if (typeof result?.isTv === 'boolean') {
+          setApiIsTv(result.isTv);
+        }
 
         if (result?.details) {
           if (result.details.seasons.length > 0) {
@@ -316,10 +410,25 @@ export function VideoPlayerModal({
           setEmbedUrls(result.embedUrls);
         }
 
+        // Keep the server the user chose (embed or HLS) when changing season/episode
+        const pref = preferredServerRef.current;
+        if (pref?.kind === 'embed' && result?.embedUrls) {
+          const match = result.embedUrls.find((e) => e.name === pref.name);
+          if (match) {
+            if (result.servers) setServers(result.servers);
+            setActiveEmbedUrl(match.url);
+            setIsLoadingStream(false);
+            return;
+          }
+        }
+
         if (result?.servers && result.servers.length > 0) {
           setServers(result.servers);
-          setActiveServerIdx(0);
-          setActiveStreamUrl(result.servers[0].url);
+          const prefIdx =
+            pref?.kind === 'hls' ? result.servers.findIndex((s) => s.name === pref.name) : -1;
+          const startIdx = prefIdx >= 0 ? prefIdx : 0;
+          setActiveServerIdx(startIdx);
+          setActiveStreamUrl(result.servers[startIdx].url);
           setLoadingMessage('Carregando buffer de video 1080p...');
           return;
         }
@@ -354,8 +463,18 @@ export function VideoPlayerModal({
 
     return () => {
       isCancelled = true;
+      createdSubBlobUrls.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [title?.id, title?.title, activeEpisode?.season, activeEpisode?.number, reloadNonce]);
+  }, [
+    title?.id,
+    title?.title,
+    activeEpisode?.season,
+    activeEpisode?.number,
+    reloadNonce,
+    isMobileOrPwa,
+    settings.pwaFilmbrEnabled,
+    settings.pwaFilmbrEndpoint,
+  ]);
 
   // Attach activeStreamUrl to <video> via Hls.js with automatic failover to next active server or embed
   useEffect(() => {
@@ -431,23 +550,32 @@ export function VideoPlayerModal({
       activeStreamUrl.includes('.m3u8') || activeStreamUrl.startsWith('/api/hls');
 
     if (isHls && Hls.isSupported()) {
-      const hls = new Hls({
+      const hlsConfig: Partial<ConstructorParameters<typeof Hls>[0]> = {
         enableWorker: true,
         lowLatencyMode: false,
         maxBufferLength: 30,
         fragLoadingTimeOut: 12000,
         manifestLoadingTimeOut: 8000,
         levelLoadingTimeOut: 8000,
-      });
+      };
+      if (isOfflineMode && offlineRecord) {
+        (hlsConfig as any).loader = createOfflineHlsLoader(offlineRecord);
+      }
+      const hls = new Hls(hlsConfig);
       hlsRef.current = hls;
 
       hls.loadSource(activeStreamUrl);
       hls.attachMedia(video);
 
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
         if (isDisposed) return;
         setIsLoadingStream(false);
         setStreamError(null);
+        const levels = (data?.levels || [])
+          .map((lvl: any, idx: number) => ({ index: idx, height: Number(lvl?.height || 0) }))
+          .filter((l: { height: number }) => l.height > 0);
+        setHlsQualityLevels(levels);
+        setActiveHlsLevel(-1);
         if (initialTimeSeconds > 0 && video) {
           video.currentTime = initialTimeSeconds;
         }
@@ -457,13 +585,21 @@ export function VideoPlayerModal({
       hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, (_, data) => {
         if (isDisposed) return;
         // Automatically prefer Portuguese (PT-BR) audio track whenever the stream provides one
-        const tracks = data?.audioTracks || [];
-        const ptIdx = tracks.findIndex((t: { lang?: string; name?: string }) =>
-          /^(pt|por|pob)/i.test(String(t.lang || '')) || /portug|dublado|brasil/i.test(String(t.name || ''))
+        const tracks = (data?.audioTracks || []).map((t: any, idx: number) => ({
+          id: idx,
+          name: String(t?.name || t?.lang || `Faixa ${idx + 1}`),
+          lang: String(t?.lang || ''),
+        }));
+        setHlsAudioTracks(tracks);
+        const ptIdx = tracks.findIndex((t: { lang: string; name: string }) =>
+          /^(pt|por|pob)/i.test(t.lang) || /portug|dublado|brasil/i.test(t.name)
         );
-        if (ptIdx >= 0 && hls.audioTrack !== ptIdx) {
-          hls.audioTrack = ptIdx;
+        if (ptIdx >= 0) {
+          if (hls.audioTrack !== ptIdx) hls.audioTrack = ptIdx;
+          setActiveHlsAudioTrack(ptIdx);
           setHasPtAudioTrack(true);
+        } else {
+          setActiveHlsAudioTrack(hls.audioTrack >= 0 ? hls.audioTrack : 0);
         }
       });
 
@@ -510,7 +646,16 @@ export function VideoPlayerModal({
         hlsRef.current = null;
       }
     };
-  }, [activeStreamUrl, activeEmbedUrl, initialTimeSeconds, servers, activeServerIdx, embedUrls]);
+  }, [
+    activeStreamUrl,
+    activeEmbedUrl,
+    initialTimeSeconds,
+    servers,
+    activeServerIdx,
+    embedUrls,
+    isOfflineMode,
+    offlineRecord,
+  ]);
 
   // Sync HTML5 native WebVTT textTracks with subtitleLang
   useEffect(() => {
@@ -527,6 +672,14 @@ export function VideoPlayerModal({
       }
     }
   }, [subtitleLang, remoteSubtitles, activeStreamUrl]);
+
+  const handlePlayPreviousEpisode = useCallback(() => {
+    if (!previousEpisode) return;
+    syncProgress(currentTimeRef.current);
+    setEpisodesOpen(false);
+    setDismissedUpNextFor(null);
+    onSelectEpisode(previousEpisode.id);
+  }, [previousEpisode, syncProgress, onSelectEpisode]);
 
   const handlePlayNextEpisode = useCallback(() => {
     if (!nextEpisode) return;
@@ -646,20 +799,50 @@ export function VideoPlayerModal({
 
   const handleClosePlayer = useCallback(() => {
     syncProgress(currentTimeRef.current);
+    try {
+      (screen.orientation as any)?.unlock?.();
+    } catch {}
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
     }
+    setIsFullscreen(false);
     onClose();
   }, [syncProgress, onClose]);
 
-  const toggleFullscreen = useCallback(() => {
-    if (!containerRef.current) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else {
-      containerRef.current.requestFullscreen?.().catch(() => {});
+  const toggleFullscreen = useCallback(async () => {
+    const el = containerRef.current as (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> }) | null;
+    if (!el) return;
+
+    const doc = document as Document & { webkitExitFullscreen?: () => Promise<void>; webkitFullscreenElement?: Element };
+    const nativeFsEl = doc.fullscreenElement || doc.webkitFullscreenElement;
+
+    if (nativeFsEl || isFullscreen) {
+      setIsFullscreen(false);
+      try {
+        (screen.orientation as any)?.unlock?.();
+      } catch {}
+      try {
+        if (doc.fullscreenElement) await doc.exitFullscreen();
+        else if (doc.webkitExitFullscreen && doc.webkitFullscreenElement) await doc.webkitExitFullscreen();
+      } catch {}
+      return;
     }
-  }, []);
+
+    // Standardize 100% fullscreen across EVERY server (HLS + Embed) and Mobile (Android/iOS)
+    setIsFullscreen(true);
+    try {
+      if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      } else if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+      }
+      if (isMobileOrPwa) {
+        await (screen.orientation as any)?.lock?.('landscape').catch?.(() => {});
+      }
+    } catch {
+      // Immersive CSS fullscreen remains active (essential for iOS Safari)
+    }
+  }, [isFullscreen, isMobileOrPwa]);
 
   const togglePictureInPicture = useCallback(async () => {
     const video = videoRef.current;
@@ -738,10 +921,21 @@ export function VideoPlayerModal({
 
   useEffect(() => {
     const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      const doc = document as Document & { webkitFullscreenElement?: Element };
+      const active = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+      setIsFullscreen(active);
+      if (!active) {
+        try {
+          (screen.orientation as any)?.unlock?.();
+        } catch {}
+      }
     };
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange as EventListener);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange as EventListener);
+    };
   }, []);
 
   if (!title) return null;
@@ -754,9 +948,29 @@ export function VideoPlayerModal({
   const showSkipIntro = Boolean(!activeEmbedUrl && activeEpisode && currentTime >= 4 && currentTime <= 24);
   const isCompletedNoNext = Boolean(!activeEmbedUrl && duration > 0 && currentTime >= totalDuration - 1 && !nextEpisode);
   const dubbedEmbed = embedUrls.find((e) => e.dubbed) ?? null;
-  const activeServerName = activeEmbedUrl
-    ? 'Player Alternativo'
-    : servers[activeServerIdx]?.name || 'HLS 1080p';
+  const activeEmbedMeta = activeEmbedUrl
+    ? embedUrls.find((e) => e.url === activeEmbedUrl) ?? null
+    : null;
+  const activeServerName = isOfflineMode
+    ? 'Offline'
+    : activeEmbedMeta
+      ? activeEmbedMeta.dubbed
+        ? 'Dublado BR'
+        : activeEmbedMeta.name.replace(/^Servidor Alternativo \d+\s*/, '').replace(/[()]/g, '') || 'Alternativo'
+      : servers[activeServerIdx]?.name || 'HLS 1080p';
+  const activeAudioSummary = isOfflineMode
+    ? 'Filme Salvo Offline'
+    : activeEmbedMeta
+      ? activeEmbedMeta.audioLabel || 'Player Alternativo'
+      : hasPtAudioTrack
+        ? 'Audio PT-BR'
+        : remoteSubtitles.length > 0
+          ? 'Original + Legenda PT-BR'
+          : 'Audio Original';
+  const canDownloadThisMovie = Boolean(!isSeries && isMobileOrPwa && onStartMovieDownload);
+  const isDownloadingThisMovie = Boolean(
+    movieDownloadProgress && movieDownloadProgress.movieId === title.id && movieDownloadProgress.percent < 100
+  );
 
   return (
     <div
@@ -766,175 +980,386 @@ export function VideoPlayerModal({
       aria-modal="true"
       aria-label={`Assistindo ${title.title}`}
       onMouseMove={resetControlsTimer}
+      onTouchStart={resetControlsTimer}
       className="fixed inset-0 z-50 flex flex-col bg-black text-white select-none overflow-hidden"
     >
-      {/* Top Cinema Bar */}
-      <header
-        className={`relative z-20 flex items-center justify-between gap-4 border-b border-white/[0.08] bg-[#0B0B0B]/95 px-5 py-3.5 transition-opacity duration-300 ${
-          isControlsVisible || activeEmbedUrl ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-      >
-        <div className="flex min-w-0 items-center gap-3.5">
-          <button
-            type="button"
-            onClick={handleClosePlayer}
-            aria-label="Voltar para o catalogo"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#181818] text-white transition-colors hover:bg-[#E5192B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B]"
-          >
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5">
-              <h2 className="truncate text-sm sm:text-base font-bold text-white">
-                {title.title}
-              </h2>
-              <span className="hidden sm:inline-block rounded bg-[#222222] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#FF2A3B]">
-                1080p HLS
-              </span>
-              {remoteSubtitles.length > 0 && !activeEmbedUrl && (
-                <span className="hidden md:inline-block rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
-                  Legendas PT-BR
-                </span>
-              )}
-            </div>
-            {activeEpisode ? (
-              <p data-testid="player-episode-label" className="truncate text-xs text-neutral-400">
-                <span className="font-semibold text-[#FF2A3B]">
-                  T{activeEpisode.season}:E{activeEpisode.number}
-                </span>{' '}
-                · {activeEpisode.title}
-              </p>
-            ) : (
-              <p className="truncate text-xs text-neutral-400">Filme Completo · {title.year}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Portuguese Dubbed shortcut when current HLS audio is not Portuguese */}
-          {dubbedEmbed && !hasPtAudioTrack && activeEmbedUrl !== dubbedEmbed.url && (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveEmbedUrl(dubbedEmbed.url);
-                setIsLoadingStream(false);
-                setStreamError(null);
-                setServerMenuOpen(false);
-              }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#E5192B] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#FF2436]"
-              title="Trocar para a versao com audio em portugues"
-            >
-              <span>Assistir Dublado PT-BR</span>
-            </button>
-          )}
-
-          {/* Server Switcher Menu */}
-          {(servers.length > 0 || embedUrls.length > 0) && (
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setServerMenuOpen(!serverMenuOpen);
-                  setSpeedMenuOpen(false);
-                  setSubMenuOpen(false);
-                }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1C1C1C] px-3.5 text-xs font-semibold text-neutral-200 transition-colors hover:bg-[#2A2A2A] hover:text-white"
-              >
-                <Server className="h-3.5 w-3.5 text-[#FF2A3B]" />
-                <span>Servidor: {activeServerName}</span>
-              </button>
-
-              {serverMenuOpen && (
-                <div className="absolute right-0 top-11 z-40 w-56 rounded-xl border border-white/10 bg-[#161616] p-1.5 shadow-2xl">
-                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                    Servidores HLS Direto
-                  </div>
-                  {servers.map((srv, idx) => {
-                    const isCurrent = !activeEmbedUrl && activeServerIdx === idx;
-                    return (
-                      <button
-                        key={`${srv.name}-${idx}`}
-                        type="button"
-                        onClick={() => {
-                          setActiveEmbedUrl(null);
-                          setActiveServerIdx(idx);
-                          setActiveStreamUrl(srv.url);
-                          setIsLoadingStream(true);
-                          setServerMenuOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold ${
-                          isCurrent
-                            ? 'bg-[#E5192B] text-white'
-                            : 'text-neutral-300 hover:bg-[#222222]'
-                        }`}
-                      >
-                        <span>
-                          {srv.name} ({srv.language})
-                        </span>
-                        {isCurrent && <Check className="h-3.5 w-3.5" />}
-                      </button>
-                    );
-                  })}
-
-                  {embedUrls.length > 0 && (
-                    <>
-                      <div className="mt-1.5 border-t border-white/10 px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                        Player Alternativo
-                      </div>
-                      {embedUrls.map((emb) => {
-                        const isCurrent = activeEmbedUrl === emb.url;
-                        return (
-                          <button
-                            key={emb.url}
-                            type="button"
-                            onClick={() => {
-                              setActiveEmbedUrl(emb.url);
-                              setIsLoadingStream(false);
-                              setStreamError(null);
-                              setServerMenuOpen(false);
-                            }}
-                            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold ${
-                              isCurrent
-                                ? 'bg-[#E5192B] text-white'
-                                : 'text-neutral-300 hover:bg-[#222222]'
-                            }`}
-                          >
-                            <span>{emb.name}</span>
-                            {isCurrent && <Check className="h-3.5 w-3.5" />}
-                          </button>
-                        );
-                      })}
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {nextEpisode && (
-            <button
-              type="button"
-              onClick={handlePlayNextEpisode}
-              className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1C1C1C] px-3.5 text-xs font-semibold text-neutral-200 transition-colors hover:bg-[#E5192B] hover:text-white"
-            >
-              <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                Proximo: T{nextEpisode.season}:E{nextEpisode.number}
-              </span>
-            </button>
-          )}
-
+      {/* 100% True Fullscreen Minimal Top-Left Corner Controls (Tiny Close + Minimize) */}
+      {isFullscreen && (
+        <div
+          className="fixed top-2 left-2 z-50 flex items-center gap-1 rounded-full bg-black/55 p-1 backdrop-blur-md border border-white/15 shadow-lg"
+          style={{
+            top: 'max(0.5rem, env(safe-area-inset-top))',
+            left: 'max(0.5rem, env(safe-area-inset-left))',
+          }}
+        >
           <button
             type="button"
             onClick={handleClosePlayer}
             aria-label="Fechar player"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-neutral-300 transition-colors hover:bg-[#262626] hover:text-white"
+            title="Fechar"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-[#E5192B] hover:text-white"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label="Sair da tela cheia"
+            title="Minimizar tela cheia"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-white/25 hover:text-white"
+          >
+            <Minimize2 className="h-3.5 w-3.5" />
           </button>
         </div>
-      </header>
+      )}
+
+      {/* Standardized Top Bar (Hidden automatically in 100% Fullscreen so video occupies entire screen) */}
+      {!isFullscreen && (
+        <header
+          className="relative z-20 flex items-center justify-between gap-2 sm:gap-4 border-b border-white/[0.08] bg-[#0B0B0B]/95 px-3 sm:px-5 py-2.5 sm:py-3"
+          style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}
+        >
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+            <button
+              type="button"
+              onClick={handleClosePlayer}
+              aria-label="Voltar para o catalogo"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-[#181818] text-white transition-colors hover:bg-[#E5192B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B]"
+            >
+              <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="truncate text-xs sm:text-base font-bold text-white">
+                  {title.title}
+                </h2>
+                <span className="hidden md:inline-block shrink-0 rounded bg-[#222222] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#FF2A3B]">
+                  {isOfflineMode ? 'OFFLINE' : activeEmbedUrl ? 'SERVIDOR ALT' : '1080p HLS'}
+                </span>
+                <span className="hidden lg:inline-block shrink-0 rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                  {activeAudioSummary}
+                </span>
+              </div>
+              {activeEpisode ? (
+                <p data-testid="player-episode-label" className="truncate text-[11px] sm:text-xs text-neutral-400">
+                  <span className="font-semibold text-[#FF2A3B]">
+                    T{activeEpisode.season}:E{activeEpisode.number}
+                  </span>{' '}
+                  · {activeEpisode.title}
+                </p>
+              ) : (
+                <p className="truncate text-[11px] sm:text-xs text-neutral-400">
+                  {isOfflineMode ? 'Reproducao Offline · Sem Internet' : `Filme Completo · ${title.year}`}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Season / Episode Picker — ALWAYS standardized on EVERY server for all Series/Animes/Novelas/Doramas */}
+            {isSeries && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEpisodesOpen(!episodesOpen);
+                  setServerMenuOpen(false);
+                }}
+                aria-label="Temporadas e episodios"
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 sm:px-3.5 text-xs font-semibold transition-colors ${
+                  episodesOpen
+                    ? 'bg-[#E5192B] text-white'
+                    : 'bg-[#1C1C1C] text-neutral-200 hover:bg-[#2A2A2A] hover:text-white'
+                }`}
+              >
+                <ListVideo className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Temporadas e Episodios</span>
+                <span className="sm:hidden">Ep</span>
+              </button>
+            )}
+
+            {/* Mobile/PWA-only Movie Download button (ONLY for Movies, never for Series) */}
+            {canDownloadThisMovie && (
+              <button
+                type="button"
+                disabled={isDownloadingThisMovie || isMovieDownloaded}
+                onClick={() => onStartMovieDownload?.(title)}
+                aria-label={isMovieDownloaded ? 'Filme baixado offline' : 'Baixar filme para assistir offline'}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+                  isMovieDownloaded
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                    : isDownloadingThisMovie
+                      ? 'bg-[#E5192B]/20 text-[#FF2A3B]'
+                      : 'bg-[#1C1C1C] text-neutral-200 hover:bg-[#2A2A2A] hover:text-white'
+                }`}
+              >
+                {isDownloadingThisMovie ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>{movieDownloadProgress?.percent ?? 0}%</span>
+                  </>
+                ) : isMovieDownloaded ? (
+                  <>
+                    <HardDrive className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Offline</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Baixar</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            {/* Unified Audio, Quality & Server Switcher Menu — identical on EVERY server */}
+            {(servers.length > 0 || embedUrls.length > 0 || hlsAudioTracks.length > 1 || hlsQualityLevels.length > 1) && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setServerMenuOpen(!serverMenuOpen);
+                    setSpeedMenuOpen(false);
+                    setSubMenuOpen(false);
+                    setEpisodesOpen(false);
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1C1C1C] px-3 sm:px-3.5 text-xs font-semibold text-neutral-200 transition-colors hover:bg-[#2A2A2A] hover:text-white"
+                >
+                  <Server className="h-3.5 w-3.5 text-[#FF2A3B]" />
+                  <span className="max-w-[92px] sm:max-w-[140px] truncate">{activeServerName}</span>
+                </button>
+
+                {serverMenuOpen && (
+                  <div className="absolute right-0 top-11 z-40 w-72 max-h-[75vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#141414] p-2 shadow-2xl store-scroll">
+                    {/* Quick Audio Mode Switch */}
+                    <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                      Modo de Audio Padrao
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5 px-1 pb-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (servers.length > 0) {
+                            preferredServerRef.current = { kind: 'hls', name: servers[0].name };
+                            setIsOfflineMode(false);
+                            setActiveEmbedUrl(null);
+                            setActiveServerIdx(0);
+                            setActiveStreamUrl(servers[0].url);
+                            setSubtitleLang('pt');
+                            setIsLoadingStream(true);
+                          }
+                          setServerMenuOpen(false);
+                        }}
+                        disabled={servers.length === 0}
+                        className={`rounded-lg px-2.5 py-2 text-[11px] font-bold text-center transition-colors ${
+                          !activeEmbedUrl
+                            ? 'bg-[#E5192B] text-white'
+                            : 'bg-[#1F1F1F] text-neutral-300 hover:bg-[#2A2A2A] disabled:opacity-40'
+                        }`}
+                      >
+                        Legendado PT-BR
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (dubbedEmbed) {
+                            preferredServerRef.current = { kind: 'embed', name: dubbedEmbed.name };
+                            setActiveEmbedUrl(dubbedEmbed.url);
+                            setIsLoadingStream(false);
+                            setStreamError(null);
+                          }
+                          setServerMenuOpen(false);
+                        }}
+                        disabled={!dubbedEmbed}
+                        className={`rounded-lg px-2.5 py-2 text-[11px] font-bold text-center transition-colors ${
+                          dubbedEmbed && activeEmbedUrl === dubbedEmbed.url
+                            ? 'bg-[#E5192B] text-white'
+                            : 'bg-[#1F1F1F] text-neutral-300 hover:bg-[#2A2A2A] disabled:opacity-40'
+                        }`}
+                      >
+                        Dublado PT-BR
+                      </button>
+                    </div>
+
+                    {/* Real HLS Audio Tracks (only shown when stream actually exposes multiple tracks) */}
+                    {!activeEmbedUrl && hlsAudioTracks.length > 1 && (
+                      <>
+                        <div className="mt-1 border-t border-white/10 px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                          Faixas de Audio do Stream
+                        </div>
+                        {hlsAudioTracks.map((tr) => (
+                          <button
+                            key={tr.id}
+                            type="button"
+                            onClick={() => {
+                              if (hlsRef.current) hlsRef.current.audioTrack = tr.id;
+                              setActiveHlsAudioTrack(tr.id);
+                              setServerMenuOpen(false);
+                            }}
+                            className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                              activeHlsAudioTrack === tr.id
+                                ? 'bg-[#E5192B] text-white'
+                                : 'text-neutral-300 hover:bg-[#222222]'
+                            }`}
+                          >
+                            <span>{tr.name}</span>
+                            {activeHlsAudioTrack === tr.id && <Check className="h-3.5 w-3.5" />}
+                          </button>
+                        ))}
+                      </>
+                    )}
+
+                    {/* Real HLS Video Quality Selector */}
+                    {!activeEmbedUrl && hlsQualityLevels.length > 1 && (
+                      <>
+                        <div className="mt-1 border-t border-white/10 px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                          Qualidade de Video
+                        </div>
+                        <div className="flex flex-wrap gap-1 px-1 pb-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (hlsRef.current) hlsRef.current.currentLevel = -1;
+                              setActiveHlsLevel(-1);
+                              setServerMenuOpen(false);
+                            }}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                              activeHlsLevel === -1
+                                ? 'bg-[#E5192B] text-white'
+                                : 'bg-[#1F1F1F] text-neutral-300 hover:bg-[#2A2A2A]'
+                            }`}
+                          >
+                            Auto
+                          </button>
+                          {hlsQualityLevels.map((lvl) => (
+                            <button
+                              key={lvl.index}
+                              type="button"
+                              onClick={() => {
+                                if (hlsRef.current) hlsRef.current.currentLevel = lvl.index;
+                                setActiveHlsLevel(lvl.index);
+                                setServerMenuOpen(false);
+                              }}
+                              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                                activeHlsLevel === lvl.index
+                                  ? 'bg-[#E5192B] text-white'
+                                  : 'bg-[#1F1F1F] text-neutral-300 hover:bg-[#2A2A2A]'
+                              }`}
+                            >
+                              {lvl.height}p
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+
+                    {/* Native HLS Servers */}
+                    {servers.length > 0 && (
+                      <>
+                        <div className="mt-1 border-t border-white/10 px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                          Player Nativo Full HD (Padrao)
+                        </div>
+                        {servers.map((srv, idx) => {
+                          const isCurrent = !isOfflineMode && !activeEmbedUrl && activeServerIdx === idx;
+                          return (
+                            <button
+                              key={`${srv.name}-${idx}`}
+                              type="button"
+                              onClick={() => {
+                                preferredServerRef.current = { kind: 'hls', name: srv.name };
+                                setIsOfflineMode(false);
+                                setActiveEmbedUrl(null);
+                                setActiveServerIdx(idx);
+                                setActiveStreamUrl(srv.url);
+                                setIsLoadingStream(true);
+                                setServerMenuOpen(false);
+                              }}
+                              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold ${
+                                isCurrent
+                                  ? 'bg-[#E5192B] text-white'
+                                  : 'text-neutral-300 hover:bg-[#222222]'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div>{srv.name}</div>
+                                <div className={`text-[10px] ${isCurrent ? 'text-white/80' : 'text-neutral-500'}`}>
+                                  {srv.language} · Legenda PT-BR
+                                </div>
+                              </div>
+                              {isCurrent && <Check className="h-3.5 w-3.5 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </>
+                    )}
+
+                    {/* Alternative / Dubbed Embed Servers */}
+                    {embedUrls.length > 0 && (
+                      <>
+                        <div className="mt-1.5 border-t border-white/10 px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                          Servidores Alternativos / Dublado
+                        </div>
+                        {embedUrls.map((emb) => {
+                          const isCurrent = activeEmbedUrl === emb.url;
+                          return (
+                            <button
+                              key={emb.url}
+                              type="button"
+                              onClick={() => {
+                                preferredServerRef.current = { kind: 'embed', name: emb.name };
+                                setIsOfflineMode(false);
+                                setActiveEmbedUrl(emb.url);
+                                setIsLoadingStream(false);
+                                setStreamError(null);
+                                setServerMenuOpen(false);
+                              }}
+                              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold ${
+                                isCurrent
+                                  ? 'bg-[#E5192B] text-white'
+                                  : 'text-neutral-300 hover:bg-[#222222]'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="truncate">{emb.name}</div>
+                                {emb.audioLabel && (
+                                  <div className={`text-[10px] ${isCurrent ? 'text-white/80' : 'text-neutral-500'}`}>
+                                    {emb.audioLabel}
+                                  </div>
+                                )}
+                              </div>
+                              {isCurrent && <Check className="h-3.5 w-3.5 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Unified Fullscreen Button — ALWAYS available in the exact same position on EVERY server */}
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label="Tela cheia 100%"
+              title="Tela cheia"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1C1C1C] text-neutral-200 transition-colors hover:bg-[#E5192B] hover:text-white"
+            >
+              <Maximize2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleClosePlayer}
+              aria-label="Fechar player"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#181818] text-neutral-300 transition-colors hover:bg-[#262626] hover:text-white"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </header>
+      )}
 
       {/* Main Video Stage */}
       <div className="relative flex flex-1 min-h-0 items-center justify-center overflow-hidden bg-black">
@@ -1138,12 +1563,11 @@ export function VideoPlayerModal({
         )}
       </div>
 
-      {/* Bottom Controls Bar (for native HLS video player) */}
-      {!activeEmbedUrl && (
+      {/* Standardized Bottom Bar — Native HLS & Offline Movies (hidden automatically in 100% fullscreen unless controls revealed) */}
+      {!activeEmbedUrl && !isFullscreen && (
         <footer
-          className={`relative z-20 flex flex-col gap-2 border-t border-white/[0.08] bg-[#0B0B0B]/95 px-5 py-3 transition-opacity duration-300 ${
-            isControlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
+          className="relative z-20 flex flex-col gap-2 border-t border-white/[0.08] bg-[#0B0B0B]/95 px-3 sm:px-5 py-2.5 sm:py-3"
+          style={{ paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}
         >
           {/* Scrubber / Progress Bar */}
           <div className="flex items-center gap-3">
@@ -1291,7 +1715,7 @@ export function VideoPlayerModal({
                 </button>
                 {subMenuOpen && (
                   <div className="absolute right-0 bottom-10 z-30 w-36 rounded-xl border border-white/10 bg-[#161616] p-1.5 shadow-xl">
-                    {(['pt', 'en', 'off'] as const).map((lang) => (
+                    {(['pt', 'en', 'es', 'off'] as const).map((lang) => (
                       <button
                         key={lang}
                         type="button"
@@ -1306,7 +1730,13 @@ export function VideoPlayerModal({
                         }`}
                       >
                         <span>
-                          {lang === 'pt' ? 'Portugues (BR)' : lang === 'en' ? 'English' : 'Desativado'}
+                          {lang === 'pt'
+                            ? 'Portugues (BR)'
+                            : lang === 'en'
+                              ? 'English'
+                              : lang === 'es'
+                                ? 'Espanol'
+                                : 'Desativado'}
                         </span>
                         {subtitleLang === lang && <Check className="h-3 w-3" />}
                       </button>
@@ -1357,12 +1787,92 @@ export function VideoPlayerModal({
         </footer>
       )}
 
-      {/* Side Episodes Drawer */}
+      {/* Standardized Bottom Bar — Embed / Alternative Servers (keeps exact same height, episodes nav, and fullscreen behavior across ALL servers!) */}
+      {activeEmbedUrl && !isFullscreen && (
+        <footer
+          className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0B0B0B]/95 px-3 sm:px-5 py-2.5"
+          style={{ paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}
+        >
+          <div className="flex items-center gap-2 min-w-0 text-xs">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+            <span className="truncate font-semibold text-neutral-200">{activeServerName}</span>
+            <span className="hidden sm:inline text-neutral-500">·</span>
+            <span className="hidden sm:inline truncate text-neutral-400">{activeAudioSummary}</span>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {isSeries && previousEpisode && (
+              <button
+                type="button"
+                onClick={handlePlayPreviousEpisode}
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-[#1C1C1C] px-2.5 text-xs font-semibold text-neutral-200 hover:bg-[#2A2A2A] hover:text-white"
+              >
+                <SkipBack className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Anterior</span>
+              </button>
+            )}
+
+            {isSeries && (
+              <button
+                type="button"
+                onClick={() => setEpisodesOpen(!episodesOpen)}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+                  episodesOpen
+                    ? 'bg-[#E5192B] text-white'
+                    : 'bg-[#1C1C1C] text-neutral-200 hover:bg-[#2A2A2A] hover:text-white'
+                }`}
+              >
+                <ListVideo className="h-3.5 w-3.5" />
+                <span>Temporadas / Episodios</span>
+              </button>
+            )}
+
+            {isSeries && nextEpisode && (
+              <button
+                type="button"
+                onClick={handlePlayNextEpisode}
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-[#1C1C1C] px-2.5 text-xs font-semibold text-neutral-200 hover:bg-[#E5192B] hover:text-white"
+              >
+                <span className="hidden sm:inline">Proximo</span>
+                <SkipForward className="h-3.5 w-3.5" />
+              </button>
+            )}
+
+            {servers.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  preferredServerRef.current = { kind: 'hls', name: servers[0].name };
+                  setActiveEmbedUrl(null);
+                  setActiveServerIdx(0);
+                  setActiveStreamUrl(servers[0].url);
+                  setIsLoadingStream(true);
+                }}
+                className="hidden md:inline-flex h-8 items-center rounded-full bg-[#1C1C1C] px-3 text-xs font-semibold text-neutral-300 hover:bg-[#2A2A2A] hover:text-white"
+              >
+                Voltar Player 1080p
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label="Tela cheia 100%"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#E5192B] px-3 text-xs font-bold text-white hover:bg-[#FF2436]"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Tela Cheia</span>
+            </button>
+          </div>
+        </footer>
+      )}
+
+      {/* Side / Mobile Full-Width Episodes Drawer — works identically on EVERY server */}
       {episodesOpen && isSeries && (
         <aside
           role="dialog"
           aria-label="Episodios da serie"
-          className="absolute right-0 top-14 bottom-14 z-30 w-80 sm:w-96 border-l border-white/10 bg-[#101010]/98 p-4 shadow-2xl overflow-y-auto store-scroll"
+          className="absolute right-0 top-14 bottom-12 z-40 w-full sm:w-96 border-l border-white/10 bg-[#101010]/98 p-4 shadow-2xl overflow-y-auto store-scroll"
         >
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <h3 className="text-sm font-bold text-white">Episodios disponiveis</h3>
@@ -1375,7 +1885,7 @@ export function VideoPlayerModal({
             </button>
           </div>
 
-          {seasons.length > 1 && (
+          {seasons.length > 0 && (
             <div className="flex gap-2 py-3 overflow-x-auto">
               {seasons.map((s) => (
                 <button

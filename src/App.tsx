@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   GAMES_CATALOG,
@@ -55,6 +55,16 @@ import { StreamingHomeView } from './components/StreamingHomeView';
 import { StreamingDetailModal } from './components/StreamingDetailModal';
 import { VideoPlayerModal } from './components/VideoPlayerModal';
 import { StreamingSettingsHelpModal } from './components/StreamingSettingsHelpModal';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { PwaInstallBanner } from './components/PwaInstallBanner';
+import { usePwaMobile } from './hooks/usePwaMobile';
+import {
+  deleteOfflineMovie,
+  downloadMovieOffline,
+  listOfflineMovies,
+  type MovieDownloadProgress,
+  type OfflineMovieSummary,
+} from './utils/offlineMovieStore';
 
 const DEFAULT_FILTER: StoreFilter = {
   category: 'All',
@@ -87,6 +97,7 @@ interface ActivePlayerSession {
   title: StreamingTitle;
   episodeId?: string;
   startTime: number;
+  audioMode?: 'legendado' | 'dublado';
 }
 
 function loadInitialState(): PersistedState {
@@ -254,6 +265,11 @@ export default function App() {
     } catch {}
     return null;
   });
+  const pwa = usePwaMobile();
+  const [offlineMovies, setOfflineMovies] = useState<OfflineMovieSummary[]>([]);
+  const [movieDownloadProgress, setMovieDownloadProgress] = useState<MovieDownloadProgress | null>(null);
+  const movieDownloadAbortRef = useRef<AbortController | null>(null);
+
   const [streamUtilityModal, setStreamUtilityModal] = useState<'settings' | 'help' | null>(null);
   const [streamingSearchResults, setStreamingSearchResults] = useState<StreamingTitle[]>([]);
   const [isSearchingStreaming, setIsSearchingStreaming] = useState(false);
@@ -271,6 +287,13 @@ export default function App() {
       return false;
     }
   });
+
+  // Load offline movies saved in IndexedDB (Mobile / PWA)
+  useEffect(() => {
+    listOfflineMovies().then((list) => {
+      setOfflineMovies(list);
+    });
+  }, []);
 
   // Restore authenticated session from localStorage
   useEffect(() => {
@@ -595,12 +618,83 @@ export default function App() {
     setLikedIds((prev) => toggleIdInList(prev, titleId));
   };
 
-  const handleToggleStreamDownload = (titleId: string) => {
-    setStreamDownloadIds((prev) => toggleIdInList(prev, titleId));
-  };
+  const handleStartMovieDownload = useCallback(
+    async (movie: StreamingTitle) => {
+      if (!pwa.isMobileOrPwa || movie.isSeries) return;
+      if (movieDownloadAbortRef.current) {
+        movieDownloadAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      movieDownloadAbortRef.current = controller;
+
+      try {
+        await downloadMovieOffline(
+          movie,
+          (prog) => setMovieDownloadProgress(prog),
+          controller.signal
+        );
+        const updated = await listOfflineMovies();
+        setOfflineMovies(updated);
+        setStreamDownloadIds((prev) => (prev.includes(movie.id) ? prev : [...prev, movie.id]));
+        window.setTimeout(() => setMovieDownloadProgress(null), 1500);
+      } catch (err: any) {
+        if (err?.name !== 'AbortError') {
+          console.error('Offline movie download failed:', err);
+        }
+        setMovieDownloadProgress(null);
+      } finally {
+        if (movieDownloadAbortRef.current === controller) {
+          movieDownloadAbortRef.current = null;
+        }
+      }
+    },
+    [pwa.isMobileOrPwa]
+  );
+
+  const handleCancelMovieDownload = useCallback(() => {
+    if (movieDownloadAbortRef.current) {
+      movieDownloadAbortRef.current.abort();
+      movieDownloadAbortRef.current = null;
+    }
+    setMovieDownloadProgress(null);
+  }, []);
+
+  const handleDeleteOfflineMovie = useCallback(async (movieId: string) => {
+    try {
+      await deleteOfflineMovie(movieId);
+      const updated = await listOfflineMovies();
+      setOfflineMovies(updated);
+      setStreamDownloadIds((prev) => prev.filter((id) => id !== movieId));
+    } catch {}
+  }, []);
+
+  const handlePlayOfflineMovie = useCallback((movie: OfflineMovieSummary) => {
+    const offlineTitle: StreamingTitle = {
+      id: movie.id,
+      title: movie.title,
+      type: 'Movies',
+      year: movie.year,
+      maturity: movie.maturity,
+      rating: movie.rating,
+      quality: 'Full HD',
+      genres: movie.genres,
+      synopsis: movie.synopsis,
+      heroImage: movie.backdrop,
+      cardImage: movie.poster,
+      durationLabel: movie.durationLabel,
+      durationSeconds: movie.durationSeconds,
+      isSeries: false,
+    };
+    setSelectedStreamTitle(null);
+    setActivePlayer({
+      title: offlineTitle,
+      startTime: 0,
+      audioMode: 'legendado',
+    });
+  }, []);
 
   const handlePlayStreamingTitle = useCallback(
-    (title: StreamingTitle, explicitEpisodeId?: string) => {
+    (title: StreamingTitle, explicitEpisodeId?: string, audioMode?: 'legendado' | 'dublado') => {
       const saved = watchProgress.find((p) => p.titleId === title.id);
       const resolvedEpisodeId =
         explicitEpisodeId ?? saved?.episodeId ?? title.episodes?.[0]?.id;
@@ -619,6 +713,7 @@ export default function App() {
         title,
         episodeId: resolvedEpisodeId,
         startTime: resumeSeconds,
+        audioMode: audioMode ?? 'legendado',
       });
     },
     [watchProgress]
@@ -668,10 +763,10 @@ export default function App() {
     <div
       data-testid="gamestore-window"
       data-mode={appMode}
-      className="flex h-screen min-h-screen w-full overflow-hidden bg-[#0A0A0A] text-white"
+      className="flex h-[100dvh] min-h-[100dvh] w-full max-w-full overflow-hidden bg-[#0A0A0A] text-white"
     >
       {/* Full-Viewport 2-Column Shell: Adaptive Sidebar + Main Content */}
-      <div className="flex flex-1 min-h-0 gap-5 p-4 sm:p-5">
+      <div className="flex flex-1 min-w-0 min-h-0 w-full max-w-full lg:gap-5 p-3 sm:p-5 overflow-hidden">
         <Sidebar
           appMode={appMode}
           onChangeAppMode={(mode) => {
@@ -718,7 +813,8 @@ export default function App() {
                 onOpenMobileMenu={() => setMobileSidebarOpen(true)}
               />
 
-              <main className="mt-5 flex-1 overflow-y-auto pr-1 store-scroll">
+              <main className="mt-4 sm:mt-5 flex-1 overflow-y-auto pr-1 pb-20 md:pb-2 store-scroll">
+                <PwaInstallBanner pwa={pwa} />
                 <StreamingHomeView
                   allTitles={streamingCatalog}
                   filteredTitles={filteredStreamingTitles}
@@ -729,12 +825,19 @@ export default function App() {
                   myListIds={myListIds}
                   likedIds={likedIds}
                   isSearching={isSearchingStreaming}
+                  suspendPreview={Boolean(activePlayer || selectedStreamTitle)}
+                  isMobileOrPwa={pwa.isMobileOrPwa}
+                  offlineMovies={offlineMovies}
+                  movieDownloadProgress={movieDownloadProgress}
                   onPlayTitle={handlePlayStreamingTitle}
                   onSelectTitle={(title) => setSelectedStreamTitle(title)}
                   onToggleMyList={handleToggleMyList}
                   onToggleLike={handleToggleLike}
                   onResetFilters={handleResetStreamingFilters}
                   onSearchChange={setStreamingSearch}
+                  onPlayOfflineMovie={handlePlayOfflineMovie}
+                  onDeleteOfflineMovie={handleDeleteOfflineMovie}
+                  onCancelMovieDownload={handleCancelMovieDownload}
                 />
               </main>
             </>
@@ -760,7 +863,8 @@ export default function App() {
                 onOpenMobileMenu={() => setMobileSidebarOpen(true)}
               />
 
-              <main className="mt-5 flex-1 overflow-y-auto pr-1 store-scroll">
+              <main className="mt-4 sm:mt-5 flex-1 overflow-y-auto pr-1 pb-20 md:pb-2 store-scroll">
+                <PwaInstallBanner pwa={pwa} />
                 {activeNav === 'library' ? (
                   <LibraryView
                     libraryGames={libraryGames}
@@ -1085,13 +1189,22 @@ export default function App() {
         isInMyList={selectedStreamTitle ? myListIds.includes(selectedStreamTitle.id) : false}
         isLiked={selectedStreamTitle ? likedIds.includes(selectedStreamTitle.id) : false}
         isDownloaded={
-          selectedStreamTitle ? streamDownloadIds.includes(selectedStreamTitle.id) : false
+          selectedStreamTitle ? offlineMovies.some((m) => m.id === selectedStreamTitle.id) : false
         }
+        downloadedSizeBytes={
+          selectedStreamTitle
+            ? (offlineMovies.find((m) => m.id === selectedStreamTitle.id)?.sizeBytes ?? 0)
+            : 0
+        }
+        movieDownloadProgress={movieDownloadProgress}
+        isMobileOrPwa={pwa.isMobileOrPwa}
         onClose={() => setSelectedStreamTitle(null)}
         onPlay={handlePlayStreamingTitle}
         onToggleMyList={handleToggleMyList}
         onToggleLike={handleToggleLike}
-        onToggleDownload={handleToggleStreamDownload}
+        onStartMovieDownload={handleStartMovieDownload}
+        onCancelMovieDownload={handleCancelMovieDownload}
+        onDeleteOfflineMovie={handleDeleteOfflineMovie}
         relatedTitles={
           selectedStreamTitle && !selectedStreamTitle.isSeries
             ? streamingCatalog.filter(
@@ -1106,7 +1219,14 @@ export default function App() {
         title={activePlayer?.title ?? null}
         episodeId={activePlayer?.episodeId}
         initialTimeSeconds={activePlayer?.startTime ?? 0}
+        preferredAudioMode={activePlayer?.audioMode ?? 'legendado'}
         settings={streamingSettings}
+        isMobileOrPwa={pwa.isMobileOrPwa}
+        isMovieDownloaded={
+          activePlayer ? offlineMovies.some((m) => m.id === activePlayer.title.id) : false
+        }
+        movieDownloadProgress={movieDownloadProgress}
+        onStartMovieDownload={handleStartMovieDownload}
         onClose={() => setActivePlayer(null)}
         onSelectEpisode={handlePlayerSelectEpisode}
         onProgressUpdate={handleWatchProgressUpdate}
@@ -1115,9 +1235,47 @@ export default function App() {
       <StreamingSettingsHelpModal
         mode={streamUtilityModal}
         settings={streamingSettings}
+        isMobileOrPwa={pwa.isMobileOrPwa}
         onUpdateSettings={setStreamingSettings}
         onClose={() => setStreamUtilityModal(null)}
       />
+
+      {/* Mobile / PWA Native Bottom Navigation Bar */}
+      {!activePlayer && !launchingGame && (
+        <MobileBottomNav
+          appMode={appMode}
+          streamingNav={streamingNav}
+          streamingTypeFilter={streamingTypeFilter}
+          offlineCount={offlineMovies.length}
+          onSelectHome={() => {
+            setAppMode('streaming');
+            setStreamingNav('home');
+            setStreamingTypeFilter('All');
+            setStreamingSearch('');
+          }}
+          onSelectMovies={() => {
+            setAppMode('streaming');
+            setStreamingNav('home');
+            setStreamingTypeFilter('Movies');
+            setStreamingSearch('');
+          }}
+          onSelectSeries={() => {
+            setAppMode('streaming');
+            setStreamingNav('home');
+            setStreamingTypeFilter('Series');
+            setStreamingSearch('');
+          }}
+          onSelectDownloads={() => {
+            setAppMode('streaming');
+            setStreamingNav('downloads');
+            setStreamingTypeFilter('All');
+            setStreamingSearch('');
+          }}
+          onSelectGames={() => {
+            setAppMode('games');
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -12,7 +12,7 @@ export type StreamingCategory = 'Movies' | 'TV-Shows' | 'Series' | 'Animes';
 
 export type StreamingTypeFilter = 'All' | StreamingCategory;
 
-export type SubtitleLang = 'pt' | 'en' | 'off';
+export type SubtitleLang = 'pt' | 'en' | 'es' | 'off';
 
 export interface SubtitleCue {
   timeSec: number;
@@ -90,6 +90,8 @@ export interface StreamingSettings {
   autoplayNextEpisode: boolean;
   defaultSubtitles: SubtitleLang;
   preferredQuality: '4K HDR' | '1080p' | 'Auto';
+  pwaFilmbrEnabled?: boolean;
+  pwaFilmbrEndpoint?: string;
 }
 
 export interface StreamSection {

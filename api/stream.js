@@ -460,8 +460,9 @@ export default async function handler(req, res) {
     const dubbedEmbeds = imdbId
       ? [
           {
-            name: 'Dublado PT-BR (Servidor BR)',
+            name: 'Servidor BR - Dublado PT-BR',
             dubbed: true,
+            audioLabel: 'Dublado / Legendado PT-BR',
             url: isTv
               ? `https://warezcdn.site/serie/${imdbId}/${season}/${episode}`
               : `https://warezcdn.site/filme/${imdbId}`,
@@ -474,15 +475,29 @@ export default async function handler(req, res) {
       ? isTv
         ? [
             ...dubbedEmbeds,
-            { name: 'Servidor Embed 1 (VidLink)', url: `https://vidlink.pro/tv/${tmdbId}/${season}/${episode}?primaryColor=E5192B&autoplay=true` },
-            { name: 'Servidor Embed 2 (VidSrc)', url: `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${season}&episode=${episode}` },
-            { name: 'Servidor Embed 3 (VidRock)', url: `https://vidrock.net/tv/${tmdbId}/${season}/${episode}` },
+            {
+              name: 'Servidor Alternativo 1 (VidLink)',
+              audioLabel: 'Original + Legendas PT-BR',
+              url: `https://vidlink.pro/tv/${tmdbId}/${season}/${episode}?primaryColor=E5192B&secondaryColor=1A1A1A&title=false&poster=false&nextbutton=false&autoplay=true`,
+            },
+            {
+              name: 'Servidor Alternativo 2 (VidRock)',
+              audioLabel: 'Multi-Servidores',
+              url: `https://vidrock.net/tv/${tmdbId}/${season}/${episode}`,
+            },
           ]
         : [
             ...dubbedEmbeds,
-            { name: 'Servidor Embed 1 (VidLink)', url: `https://vidlink.pro/movie/${tmdbId}?primaryColor=E5192B&autoplay=true` },
-            { name: 'Servidor Embed 2 (VidSrc)', url: `https://vidsrc.me/embed/movie?tmdb=${tmdbId}` },
-            { name: 'Servidor Embed 3 (VidRock)', url: `https://vidrock.net/movie/${tmdbId}` },
+            {
+              name: 'Servidor Alternativo 1 (VidLink)',
+              audioLabel: 'Original + Legendas PT-BR',
+              url: `https://vidlink.pro/movie/${tmdbId}?primaryColor=E5192B&secondaryColor=1A1A1A&title=false&poster=false&nextbutton=false&autoplay=true`,
+            },
+            {
+              name: 'Servidor Alternativo 2 (VidRock)',
+              audioLabel: 'Multi-Servidores',
+              url: `https://vidrock.net/movie/${tmdbId}`,
+            },
           ]
       : [];
 

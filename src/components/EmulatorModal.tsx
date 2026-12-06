@@ -23,6 +23,7 @@ import {
 import type { Game } from '../types/store';
 import { neonSaveManager } from '../lib/neonClient';
 import { loadRomAsBlob, type RomLoadProgress } from '../utils/romLoader';
+import { usePwaMobile } from '../hooks/usePwaMobile';
 
 interface EmulatorModalProps {
   game: Game | null;
@@ -30,6 +31,49 @@ interface EmulatorModalProps {
 }
 
 type ShaderMode = 'clean' | 'crt' | 'lcd';
+
+function getConsoleControlGuide(consoleName?: string): Array<{ label: string; keys: string }> {
+  if (consoleName === 'SNES') {
+    return [
+      { label: 'Direcionais (D-Pad)', keys: 'Setas / Touch Esquerdo' },
+      { label: 'Botoes B / A', keys: 'Z / X' },
+      { label: 'Botoes Y / X', keys: 'A / S' },
+      { label: 'Ombros L / R', keys: 'Q / E' },
+      { label: 'Start / Select', keys: 'Enter / Shift' },
+    ];
+  }
+  if (consoleName === 'GBA') {
+    return [
+      { label: 'Direcionais (D-Pad)', keys: 'Setas / Touch Esquerdo' },
+      { label: 'Botoes B / A', keys: 'Z / X' },
+      { label: 'Ombros L / R', keys: 'Q / E' },
+      { label: 'Start / Select', keys: 'Enter / Shift' },
+    ];
+  }
+  if (consoleName === 'GBC' || consoleName === 'GB') {
+    return [
+      { label: 'Direcionais (D-Pad)', keys: 'Setas / Touch Esquerdo' },
+      { label: 'Botoes B / A', keys: 'Z / X' },
+      { label: 'Start / Select', keys: 'Enter / Shift' },
+    ];
+  }
+  if (consoleName === 'CS16') {
+    return [
+      { label: 'Movimentacao', keys: 'W A S D' },
+      { label: 'Atirar / Mira', keys: 'Botao Esq / Dir Mouse' },
+      { label: 'Pular / Agachar', keys: 'Espaco / Ctrl' },
+      { label: 'Recarregar / Comprar', keys: 'R / B' },
+    ];
+  }
+  // PS1 DualShock
+  return [
+    { label: 'Direcionais / Analogico', keys: 'Setas / Touch Esquerdo' },
+    { label: 'X / Circulo', keys: 'Z / X' },
+    { label: 'Quadrado / Triangulo', keys: 'A / S' },
+    { label: 'L1 / R1 e L2 / R2', keys: 'Q / E e 1 / 3' },
+    { label: 'Start / Select', keys: 'Enter / Shift' },
+  ];
+}
 
 function mapConsoleToCore(consoleName?: string): string {
   if (consoleName === 'GBA') return 'gba';
@@ -48,7 +92,9 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const pendingStateResolveRef = useRef<((data: string | null) => void) | null>(null);
 
+  const { isMobileOrPwa } = usePwaMobile();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [touchPadEnabled, setTouchPadEnabled] = useState(true);
   const [gamepadName, setGamepadName] = useState<string | null>(null);
   const [romBlob, setRomBlob] = useState<Blob | null>(null);
   const [romFileName, setRomFileName] = useState<string>('game.bin');
@@ -163,6 +209,7 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
             romBlob,
             fileName: romFileName,
             gameName: game.title,
+            isMobile: isMobileOrPwa,
           },
         });
       } else if (msg.type === 'EJS_READY' || msg.type === 'EJS_STARTED') {
@@ -190,7 +237,7 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [game, romBlob, romFileName, postToEmulator, showToast]);
+  }, [game, romBlob, romFileName, isMobileOrPwa, postToEmulator, showToast]);
 
   // Detect connected gamepads (Gamepad API)
   useEffect(() => {
@@ -217,23 +264,77 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
     };
   }, []);
 
-  // Fullscreen listener + keyboard shortcut F
+  // Fullscreen listener (Desktop + Android + iOS Safari fallback)
   useEffect(() => {
-    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const onFsChange = () => {
+      const doc = document as Document & { webkitFullscreenElement?: Element };
+      const active = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+      setIsFullscreen(active);
+      if (!active) {
+        try {
+          (screen.orientation as any)?.unlock?.();
+        } catch {}
+      }
+    };
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange as EventListener);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange as EventListener);
+    };
   }, []);
 
-  const toggleFullscreen = useCallback(async () => {
-    if (!containerRef.current) return;
+  const handleCloseModal = useCallback(() => {
     try {
-      if (!document.fullscreenElement) {
-        await containerRef.current.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
+      (screen.orientation as any)?.unlock?.();
     } catch {}
-  }, []);
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    setIsFullscreen(false);
+    onClose();
+  }, [onClose]);
+
+  const toggleFullscreen = useCallback(async () => {
+    const el = containerRef.current as (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> }) | null;
+    if (!el) return;
+    const doc = document as Document & { webkitExitFullscreen?: () => Promise<void>; webkitFullscreenElement?: Element };
+    const nativeFsEl = doc.fullscreenElement || doc.webkitFullscreenElement;
+
+    if (nativeFsEl || isFullscreen) {
+      setIsFullscreen(false);
+      try {
+        (screen.orientation as any)?.unlock?.();
+      } catch {}
+      try {
+        if (doc.fullscreenElement) await doc.exitFullscreen();
+        else if (doc.webkitExitFullscreen && doc.webkitFullscreenElement) await doc.webkitExitFullscreen();
+      } catch {}
+      return;
+    }
+
+    // 100% True Fullscreen (hides all toolbars, keeps only tiny X + Minimize in top-left corner)
+    setIsFullscreen(true);
+    try {
+      if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      } else if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+      }
+      if (isMobileOrPwa) {
+        await (screen.orientation as any)?.lock?.('landscape').catch?.(() => {});
+      }
+    } catch {
+      // Keep immersive 100% CSS fullscreen active (works on iOS Safari PWA too)
+    }
+  }, [isFullscreen, isMobileOrPwa]);
+
+  const handleToggleTouchPad = () => {
+    const next = !touchPadEnabled;
+    setTouchPadEnabled(next);
+    postToEmulator({ type: 'EJS_TOGGLE_TOUCH', enabled: next });
+    showToast(next ? 'Controles touch ativados' : 'Controles touch ocultados');
+  };
 
   const handleToggleMute = () => {
     const next = !isMuted;
@@ -333,21 +434,60 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
   const isCs16 = game.console === 'CS16';
   const shaderLabel =
     shaderMode === 'crt' ? 'CRT' : shaderMode === 'lcd' ? 'LCD' : 'Nitido';
+  const controlRows = getConsoleControlGuide(game.console);
 
   return (
     <div
       ref={containerRef}
       data-testid="emulator-modal"
-      className={`fixed inset-0 z-50 flex flex-col bg-[#080808] ${
-        isFullscreen ? 'p-0' : 'p-2 sm:p-4'
+      className={`fixed inset-0 z-50 flex flex-col bg-black ${
+        isFullscreen ? 'p-0' : 'p-0 sm:p-4 bg-[#080808]'
       }`}
       role="dialog"
       aria-modal="true"
       aria-label={`Emulador: ${game.title}`}
     >
-      <div className="flex flex-1 min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl">
-        {/* Top Bar Controls */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#141414] px-4 py-2.5">
+      {/* 100% True Fullscreen Minimal Top-Left Corner Controls (Tiny Close + Minimize ONLY) */}
+      {isFullscreen && (
+        <div
+          className="fixed top-2 left-2 z-50 flex items-center gap-1 rounded-full bg-black/55 p-1 backdrop-blur-md border border-white/15 shadow-lg"
+          style={{
+            top: 'max(0.5rem, env(safe-area-inset-top))',
+            left: 'max(0.5rem, env(safe-area-inset-left))',
+          }}
+        >
+          <button
+            type="button"
+            onClick={handleCloseModal}
+            aria-label="Fechar jogo"
+            title="Fechar"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-[#E5192B] hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label="Diminuir tela cheia"
+            title="Sair da tela cheia"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-white/25 hover:text-white"
+          >
+            <Minimize2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      <div
+        className={`flex flex-1 min-h-0 flex-col overflow-hidden bg-black ${
+          isFullscreen ? 'rounded-none border-0' : 'sm:rounded-2xl sm:border sm:border-white/10 shadow-2xl'
+        }`}
+      >
+        {/* Top Bar Controls — Completely hidden in 100% Fullscreen */}
+        {!isFullscreen && (
+        <div
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#141414] px-3 sm:px-4 py-2"
+          style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}
+        >
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E5192B] text-white">
               <Gamepad2 className="h-4 w-4" />
@@ -368,7 +508,9 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
               <p className="truncate text-[10px] text-neutral-400">
                 {gamepadName
                   ? `Controle conectado: ${gamepadName.slice(0, 28)}`
-                  : 'Teclado ativo · Conecte controle Xbox/PlayStation USB'}
+                  : isMobileOrPwa
+                    ? `Controles touch ${game.console} ativos na tela`
+                    : 'Teclado ativo · Conecte controle Xbox/PlayStation USB'}
               </p>
             </div>
           </div>
@@ -473,18 +615,34 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
               </button>
             )}
 
+            {!isCs16 && isMobileOrPwa && (
+              <button
+                type="button"
+                onClick={handleToggleTouchPad}
+                className={`flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-colors ${
+                  touchPadEnabled
+                    ? 'bg-[#E5192B]/20 text-[#FF2A3B] border border-[#E5192B]/40'
+                    : 'bg-[#1F1F1F] text-neutral-300'
+                }`}
+                title="Mostrar ou ocultar controles na tela"
+              >
+                <Gamepad2 className="h-3.5 w-3.5" />
+                <span>Touch</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 hover:bg-white/10 hover:text-white"
-              title={isFullscreen ? 'Sair da tela cheia' : 'Tela Cheia'}
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E5192B] text-white hover:bg-[#FF2436]"
+              title="Tela Cheia 100%"
             >
-              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              <Maximize2 className="h-4 w-4" />
             </button>
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleCloseModal}
               className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#222222] text-neutral-300 hover:bg-[#E5192B] hover:text-white transition-colors"
               title="Fechar Emulador"
             >
@@ -492,6 +650,7 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
             </button>
           </div>
         </div>
+        )}
 
         {/* Main Emulator Viewport - Guaranteed 100% Width & Height inside Computer Screen */}
         <div className="relative flex-1 min-h-0 w-full bg-black overflow-hidden">
@@ -502,11 +661,11 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
             </div>
           )}
 
-          {/* Keyboard / Gamepad Controls Cheat Sheet */}
-          {controlsHelpOpen && !isCs16 && (
+          {/* Console-Specific Keyboard & Touch Controls Cheat Sheet */}
+          {controlsHelpOpen && !isCs16 && !isFullscreen && (
             <div className="absolute right-4 top-4 z-30 w-72 rounded-2xl border border-white/15 bg-[#121212]/95 p-4 text-xs shadow-2xl backdrop-blur-md">
               <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-                <span className="font-bold text-white">Controles Padrao</span>
+                <span className="font-bold text-white">Controles {game.console}</span>
                 <button
                   type="button"
                   onClick={() => setControlsHelpOpen(false)}
@@ -516,29 +675,15 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
                 </button>
               </div>
               <dl className="space-y-1.5 text-[11px]">
-                <div className="flex justify-between">
-                  <dt className="text-neutral-400">Direcionais</dt>
-                  <dd className="font-mono font-bold text-white">Setas do Teclado</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-neutral-400">Confirmar / Acao (X / B)</dt>
-                  <dd className="font-mono font-bold text-white">Z / X</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-neutral-400">Botoes Extras (Triangulo / Quadrado)</dt>
-                  <dd className="font-mono font-bold text-white">A / S</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-neutral-400">Ombros (L1 / R1)</dt>
-                  <dd className="font-mono font-bold text-white">Q / E</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-neutral-400">Start / Select</dt>
-                  <dd className="font-mono font-bold text-white">Enter / Shift</dd>
-                </div>
+                {controlRows.map((row) => (
+                  <div key={row.label} className="flex justify-between gap-2">
+                    <dt className="text-neutral-400">{row.label}</dt>
+                    <dd className="font-mono font-bold text-white text-right">{row.keys}</dd>
+                  </div>
+                ))}
               </dl>
               <p className="mt-3 border-t border-white/10 pt-2 text-[10.5px] text-neutral-400">
-                Voce pode remapear qualquer botao clicando no icone de controle dentro da barra inferior do jogo.
+                No celular/PWA os controles proprios do {game.console} aparecem automaticamente na tela.
               </p>
             </div>
           )}
@@ -601,29 +746,31 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
               </div>
             ) : (
               <div className="h-full w-full flex flex-col">
-                <div className="flex shrink-0 items-center justify-between bg-[#141414] border-b border-white/10 px-4 py-2 text-xs">
-                  <div className="flex items-center gap-2 text-neutral-300">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="font-semibold text-white">Sessao Counter-Strike 1.6</span>
+                {!isFullscreen && (
+                  <div className="flex shrink-0 items-center justify-between bg-[#141414] border-b border-white/10 px-4 py-2 text-xs">
+                    <div className="flex items-center gap-2 text-neutral-300">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="font-semibold text-white">Sessao Counter-Strike 1.6</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => window.open('https://play-cs.com/', '_blank', 'noopener,noreferrer')}
+                        className="flex items-center gap-1.5 rounded-lg bg-[#E5192B] px-3 py-1 font-bold text-white text-[11px] hover:bg-[#FF2436]"
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                        <span>Abrir em Nova Aba</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCs16Mode('launcher')}
+                        className="rounded-lg bg-[#222222] px-2.5 py-1 text-[11px] text-neutral-300 hover:bg-[#303030]"
+                      >
+                        Voltar
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => window.open('https://play-cs.com/', '_blank', 'noopener,noreferrer')}
-                      className="flex items-center gap-1.5 rounded-lg bg-[#E5192B] px-3 py-1 font-bold text-white text-[11px] hover:bg-[#FF2436]"
-                    >
-                      <ExternalLink className="h-3 w-3" />
-                      <span>Abrir em Nova Aba</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCs16Mode('launcher')}
-                      className="rounded-lg bg-[#222222] px-2.5 py-1 text-[11px] text-neutral-300 hover:bg-[#303030]"
-                    >
-                      Voltar
-                    </button>
-                  </div>
-                </div>
+                )}
                 <div className="flex-1 min-h-0 relative">
                   <iframe
                     src="https://play-cs.com/"
@@ -719,8 +866,12 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
           )}
         </div>
 
-        {/* Bottom Info Bar */}
-        <div className="flex shrink-0 items-center justify-between border-t border-white/10 bg-[#111111] px-4 py-2 text-[11px] text-neutral-400">
+        {/* Bottom Info Bar — Completely hidden in 100% Fullscreen */}
+        {!isFullscreen && (
+        <div
+          className="flex shrink-0 items-center justify-between border-t border-white/10 bg-[#111111] px-4 py-2 text-[11px] text-neutral-400"
+          style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+        >
           <div className="flex items-center gap-4 min-w-0">
             <span>
               Console: <strong className="text-white">{game.console}</strong>
@@ -734,11 +885,12 @@ export function EmulatorModal({ game, onClose }: EmulatorModalProps) {
           </div>
 
           <div className="hidden md:flex items-center gap-3 shrink-0">
-            <span>Clique dentro da tela do jogo para ativar controles</span>
+            <span>Clique em Tela Cheia para jogar 100% na tela</span>
             <span>·</span>
             <span>Saves sincronizados no Neon Cloud</span>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

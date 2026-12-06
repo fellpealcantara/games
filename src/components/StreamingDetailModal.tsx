@@ -3,20 +3,24 @@ import {
   Check,
   Download,
   Film,
+  HardDrive,
   Loader2,
   Play,
   Plus,
   Star,
   ThumbsUp,
+  Trash2,
   X,
 } from 'lucide-react';
 import type { Episode, StreamingTitle, WatchProgress } from '../types/streaming';
 import { getWatchProgressPercent } from '../utils/streamingLogic';
 import {
   fetchStreamingDetails,
+  isStreamingSeries,
   resolveMediaImageUrl,
   type EnrichedTmdbDetails,
 } from '../services/streamingService';
+import type { MovieDownloadProgress } from '../utils/offlineMovieStore';
 
 interface StreamingDetailModalProps {
   title: StreamingTitle | null;
@@ -24,11 +28,16 @@ interface StreamingDetailModalProps {
   isInMyList: boolean;
   isLiked: boolean;
   isDownloaded: boolean;
+  downloadedSizeBytes?: number;
+  movieDownloadProgress?: MovieDownloadProgress | null;
+  isMobileOrPwa?: boolean;
   onClose: () => void;
-  onPlay: (title: StreamingTitle, episodeId?: string) => void;
+  onPlay: (title: StreamingTitle, episodeId?: string, audioMode?: 'legendado' | 'dublado') => void;
   onToggleMyList: (titleId: string) => void;
   onToggleLike: (titleId: string) => void;
-  onToggleDownload: (titleId: string) => void;
+  onStartMovieDownload?: (movie: StreamingTitle) => void;
+  onCancelMovieDownload?: () => void;
+  onDeleteOfflineMovie?: (movieId: string) => void;
   relatedTitles?: StreamingTitle[];
   onSelectRelatedTitle?: (title: StreamingTitle) => void;
 }
@@ -39,11 +48,16 @@ export function StreamingDetailModal({
   isInMyList,
   isLiked,
   isDownloaded,
+  downloadedSizeBytes = 0,
+  movieDownloadProgress = null,
+  isMobileOrPwa = false,
   onClose,
   onPlay,
   onToggleMyList,
   onToggleLike,
-  onToggleDownload,
+  onStartMovieDownload,
+  onCancelMovieDownload,
+  onDeleteOfflineMovie,
   relatedTitles = [],
   onSelectRelatedTitle,
 }: StreamingDetailModalProps) {
@@ -52,7 +66,7 @@ export function StreamingDetailModal({
   const [tmdbDetails, setTmdbDetails] = useState<EnrichedTmdbDetails | null>(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
-  const isSeries = Boolean(title?.isSeries || tmdbDetails?.isTv);
+  const isSeries = isStreamingSeries(title, tmdbDetails?.isTv);
 
   // Reset state when title changes
   useEffect(() => {
@@ -68,7 +82,7 @@ export function StreamingDetailModal({
 
     fetchStreamingDetails({
       title: title.title,
-      isTv: Boolean(title.isSeries),
+      isTv: isStreamingSeries(title),
       year: title.year,
       tmdbId: title.tmdbId,
       season: selectedSeason,
@@ -234,11 +248,11 @@ export function StreamingDetailModal({
             </h2>
 
             {/* Action Row */}
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
-                onClick={() => onPlay(enrichedTitle, isSeries ? resumeEpisode?.id : undefined)}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#E5192B] px-6 text-xs font-bold text-white transition-colors hover:bg-[#FF2436]"
+                onClick={() => onPlay(enrichedTitle, isSeries ? resumeEpisode?.id : undefined, selectedAudio)}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#E5192B] px-5 sm:px-6 text-xs font-bold text-white transition-colors hover:bg-[#FF2436]"
               >
                 <Play className="h-4 w-4 fill-white" />
                 <span>
@@ -246,7 +260,9 @@ export function StreamingDetailModal({
                     ? resumeEpisode
                       ? `Assistir T${resumeEpisode.season}:E${resumeEpisode.number}`
                       : `Assistir Temporada ${activeSeason}`
-                    : 'Assistir Filme'}
+                    : isDownloaded && isMobileOrPwa
+                      ? 'Assistir Offline'
+                      : 'Assistir Filme'}
                 </span>
               </button>
 
@@ -277,19 +293,49 @@ export function StreamingDetailModal({
                 <ThumbsUp className="h-4 w-4" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => onToggleDownload(title.id)}
-                aria-label={isDownloaded ? 'Remover salvo' : 'Salvar na biblioteca'}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
-                  isDownloaded
-                    ? 'border-white/40 bg-[#262626] text-white'
-                    : 'border-white/30 bg-[#1A1A1A] text-neutral-200 hover:border-white hover:text-white'
-                }`}
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>{isDownloaded ? 'Salvo' : 'Salvar'}</span>
-              </button>
+              {/* Offline Movie Download — ONLY for Movies (!isSeries) and ONLY on Mobile / PWA */}
+              {!isSeries && isMobileOrPwa && (
+                movieDownloadProgress && movieDownloadProgress.movieId === title.id && movieDownloadProgress.percent < 100 ? (
+                  <div className="inline-flex h-10 items-center gap-2 rounded-full border border-[#E5192B]/50 bg-[#1A1A1A] px-3.5 text-xs font-semibold text-white">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FF2A3B]" />
+                    <span>
+                      Baixando {movieDownloadProgress.percent}% ({(movieDownloadProgress.downloadedBytes / (1024 * 1024)).toFixed(0)} MB)
+                    </span>
+                    {onCancelMovieDownload && (
+                      <button
+                        type="button"
+                        onClick={onCancelMovieDownload}
+                        className="ml-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] hover:bg-[#E5192B]"
+                      >
+                        Cancelar
+                      </button>
+                    )}
+                  </div>
+                ) : isDownloaded ? (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteOfflineMovie?.(title.id)}
+                    aria-label="Remover download offline"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-4 text-xs font-semibold text-emerald-300 hover:bg-red-500/20 hover:border-red-500/40 hover:text-red-300 transition-colors"
+                  >
+                    <HardDrive className="h-3.5 w-3.5" />
+                    <span>
+                      Baixado{downloadedSizeBytes > 0 ? ` (${(downloadedSizeBytes / (1024 * 1024)).toFixed(0)} MB)` : ''}
+                    </span>
+                    <Trash2 className="h-3.5 w-3.5 ml-1 opacity-75" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onStartMovieDownload?.(enrichedTitle)}
+                    aria-label="Baixar filme para assistir offline no celular"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/30 bg-[#1A1A1A] px-4 text-xs font-semibold text-neutral-100 hover:border-white hover:bg-[#242424] transition-colors"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#FF2A3B]" />
+                    <span>Baixar Filme (Offline)</span>
+                  </button>
+                )
+              )}
             </div>
           </div>
         </div>
@@ -352,7 +398,7 @@ export function StreamingDetailModal({
                     : 'text-neutral-300 hover:text-white'
                 }`}
               >
-                Dublado / Padrao
+                Dublado PT-BR (Servidor BR)
               </button>
             </div>
           </div>
@@ -410,7 +456,7 @@ export function StreamingDetailModal({
                     <li key={ep.id}>
                       <button
                         type="button"
-                        onClick={() => onPlay(enrichedTitle, ep.id)}
+                        onClick={() => onPlay(enrichedTitle, ep.id, selectedAudio)}
                         aria-label={`Assistir Episodio ${ep.number}: ${ep.title}`}
                         className={`group flex w-full flex-col sm:flex-row sm:items-center gap-4 rounded-2xl p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5192B] ${
                           isCurrent
